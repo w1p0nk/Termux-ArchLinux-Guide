@@ -1,24 +1,22 @@
 # 03 — Instalasi Arch Linux
 
 ## Status
-- [x] Arch Linux berhasil dipasang melalui PRoot-Distro.
+- [x] Image `archlinux/archlinux:latest` berhasil diunduh dan diekstrak.
+- [x] Instalasi tersebut kemudian dihapus oleh pengguna.
+- [ ] Memasang Arch Linux ARM64 native.
 - [ ] Berhasil masuk ke shell Arch Linux.
 - [ ] Sinkronisasi dan pembaruan paket Arch Linux.
 
-## Perintah instalasi yang berhasil
-Pada perangkat Android ARM64 ini, image berikut berhasil diunduh dan dipasang:
+## Percobaan image x86-64
+Perintah yang digunakan:
 ```sh
 proot-distro install --override-alias archlinux archlinux/archlinux:latest
 ```
-
-Tangkapan layar mengonfirmasi:
-- Image `archlinux/archlinux:latest` berhasil diambil.
-- Kedua layer selesai diunduh dan diterapkan.
-- PRoot-Distro menampilkan `Finished installation.`
-- Perintah untuk masuk ke distro:
-  ```sh
-  proot-distro login archlinux
-  ```
+PRoot-Distro menampilkan `Finished installation.`, tetapi saat login muncul:
+```text
+Error: selected container requires emulator package 'qemu-user-x86-64' which is not installed.
+```
+Artinya image tersebut memerlukan emulasi x86-64 pada perangkat Android ARM64. Pengguna memilih menghapus instalasi ini dan tidak memasang QEMU.
 
 ## Langkah berikutnya
-Masuk ke Arch Linux dengan perintah di atas. Pastikan prompt berubah menjadi shell di dalam distro sebelum menjalankan perintah pembaruan paket.
+Pilih image Arch Linux yang mendukung ARM64 secara native. Verifikasi dukungan arsitektur dan sintaks PRoot-Distro sebelum menjalankan instalasi berikutnya.
