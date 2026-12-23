@@ -58,3 +58,11 @@ Inisialisasi keyring Arch Linux ARM, lalu perbarui paket. Lakukan bertahap dan p
 ## Referensi
 - PRoot-Distro: https://github.com/termux/proot-distro
 - Arch Linux ARM Generic AArch64: https://archlinuxarm.org/platforms/armv8/generic
+
+## Inisialisasi Arch Linux ARM64
+
+- [x] Berhasil login ke container `archlinux`.
+- [x] Verifikasi arsitektur dengan `uname -m`; hasil `aarch64`.
+- [x] Menjalankan `pacman-key --init`; pembuatan master key dan pembaruan trust database selesai.
+- [ ] Mendaftarkan kunci resmi dengan `pacman-key --populate archlinuxarm`.
+- [ ] Memperbarui sistem dengan `pacman -Syu`.
