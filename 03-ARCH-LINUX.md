@@ -4,9 +4,10 @@
 - [x] Percobaan image `archlinux/archlinux:latest` selesai diunduh/diekstrak, tetapi tidak dapat login karena memerlukan emulator x86-64.
 - [x] Image x86-64 dihapus; `proot-distro list` mengonfirmasi tidak ada container tersisa.
 - [x] Root filesystem resmi Arch Linux ARM Generic AArch64 berhasil dipasang melalui URL.
-- [ ] Berhasil masuk ke shell Arch Linux.
-- [ ] Verifikasi arsitektur dengan `uname -m`.
+- [x] Berhasil masuk ke shell Arch Linux dengan `proot-distro login archlinux`.
+- [x] Arsitektur terverifikasi: perintah `uname -m` menghasilkan `aarch64`.
 - [ ] Inisialisasi keyring dan pembaruan paket.
+- [ ] Instalasi Termux:X11 dan desktop XFCE.
 
 ## Percobaan image x86-64
 Perintah:
@@ -23,7 +24,7 @@ Image tersebut memerlukan emulasi x86-64 pada perangkat Android ARM64. Pengguna 
 Root filesystem resmi Arch Linux ARM Generic AArch64:
 `http://os.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz`
 
-Perintah yang dijalankan:
+Perintah:
 ```sh
 proot-distro install http://os.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz --name archlinux
 ```
@@ -35,18 +36,24 @@ Hasil pada perangkat:
 - UID dan GID khusus Android didaftarkan.
 - PRoot-Distro menampilkan **`Finished installation.`**.
 
-## Langkah berikutnya
-Masuk ke lingkungan Arch Linux:
+## Login dan verifikasi arsitektur
+Perintah:
 ```sh
 proot-distro login archlinux
-```
-Setelah berhasil masuk, verifikasi arsitektur:
-```sh
 uname -m
 ```
-Target yang diharapkan adalah `aarch64`.
+
+Hasil aktual:
+```text
+[root@localhost ~]# uname -m
+aarch64
+```
+Artinya shell Arch Linux ARM64 berhasil dijalankan dan userspace terdeteksi sebagai AArch64.
 
 Catatan: dalam PRoot, kernel tetap menggunakan kernel Android. Rootfs Arch Linux ARM menyediakan userspace ARM64.
+
+## Langkah berikutnya
+Inisialisasi keyring Arch Linux ARM, lalu perbarui paket. Lakukan bertahap dan periksa hasil setiap perintah.
 
 ## Referensi
 - PRoot-Distro: https://github.com/termux/proot-distro
