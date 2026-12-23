@@ -64,5 +64,5 @@ Inisialisasi keyring Arch Linux ARM, lalu perbarui paket. Lakukan bertahap dan p
 - [x] Berhasil login ke container `archlinux`.
 - [x] Verifikasi arsitektur dengan `uname -m`; hasil `aarch64`.
 - [x] Menjalankan `pacman-key --init`; pembuatan master key dan pembaruan trust database selesai.
-- [ ] Mendaftarkan kunci resmi dengan `pacman-key --populate archlinuxarm`.
+- [x] Mendaftarkan kunci resmi dengan `pacman-key --populate archlinuxarm`; kunci diimpor, ditandatangani lokal, dan trust database diperbarui.
 - [ ] Memperbarui sistem dengan `pacman -Syu`.
