@@ -1,24 +1,90 @@
 # 02 — Paket dasar Termux
 
-## Status
-- [x] Termux diperbarui dengan `pkg update && pkg upgrade -y`.
-- [x] Paket dasar `proot-distro`, `wget`, `curl`, `git`, dan `nano` dipasang.
-- [x] PRoot-Distro digunakan untuk memasang dan menjalankan Arch Linux ARM64.
+Semua perintah pada dokumen ini dijalankan di **Termux Android**, bukan di prompt Arch `root@localhost`.
 
-## Perintah instalasi yang tercatat
-Jalankan di **Termux**, bukan di shell Arch:
+## 1. Perbarui repositori dan paket
+
 ```sh
 pkg update && pkg upgrade -y
+```
+
+Tunggu sampai proses selesai dan prompt Termux kembali. Pada sesi awal pernah muncul peringatan `makewhatis`; proses tetap berakhir dan prompt kembali.
+
+## 2. Pasang alat dasar
+
+```sh
 pkg install proot-distro wget curl git nano -y
 ```
 
-## Verifikasi
+Fungsi:
+- `proot-distro`: memasang dan menjalankan distribusi Linux dalam PRoot.
+- `wget` dan `curl`: mengambil data dari internet.
+- `git`: version control.
+- `nano`: editor teks terminal.
+
+## 3. Pasang komponen X11
+
+Untuk menjalankan desktop Arch di Android, repository X11 dan paket Termux:X11 pernah dipasang:
+
+```sh
+pkg install x11-repo
+pkg install termux-x11-nightly
+```
+
+Paket yang pernah diverifikasi:
+- `x11-repo`
+- `termux-x11-nightly 1.03.01+20261208-1_aarch64`
+
+Aplikasi Android Termux:X11 juga digunakan untuk menampilkan desktop. Paket Termux dan aplikasi Android pendamping adalah dua komponen berbeda.
+
+## 4. Periksa paket dan distro
+
 ```sh
 proot-distro list
 ```
-Daftar tersebut dipakai untuk memeriksa distribusi yang tersedia/terpasang.
+
+Perintah tersebut pernah menunjukkan distro `archlinux` terpasang.
+
+Untuk memeriksa alat:
+```sh
+command -v proot-distro
+command -v git
+command -v curl
+command -v wget
+```
+
+Jika sebuah perintah tidak mengeluarkan path, periksa apakah paketnya sudah terpasang.
+
+## 5. Bedakan Termux dan Arch
+
+| Lingkungan | Pengelola paket | Contoh |
+|---|---|---|
+| Termux | `pkg` | `pkg install git` |
+| Arch Linux | `pacman` | `pacman -S neovim` |
+
+Jangan jalankan perintah `pacman` di prompt Termux biasa. Masuk ke Arch terlebih dahulu:
+```sh
+proot-distro login archlinux
+```
+
+## 6. Paket Termux yang tercatat
+
+Dari riwayat:
+- proot-distro 5.12.0.
+- proot.
+- x11-repo.
+- termux-x11-nightly.
+- git.
+- wget.
+- curl.
+- nano.
+- Python 3.14.
+- sejumlah library pendukung X11.
+
+Daftar di atas adalah paket yang terlihat dalam sesi, bukan hasil ekspor lengkap `pkg list-installed`.
 
 ## Catatan
-- Perintah `pkg` adalah pengelola paket Termux.
-- Perintah `pacman` digunakan di dalam Arch Linux.
-- Jangan mencampur perintah Termux dan Arch; perhatikan prompt shell sebelum menjalankan perintah.
+
+- Jangan menjalankan `rm -rf` pada folder data Termux atau rootfs jika tidak bermaksud menghapus lingkungan.
+- Sebelum reset data aplikasi Termux, pahami bahwa home, paket, konfigurasi, dan distro PRoot yang tersimpan di data aplikasi dapat ikut terhapus.
+- Simpan catatan konfigurasi dan file penting di lokasi terpisah.
