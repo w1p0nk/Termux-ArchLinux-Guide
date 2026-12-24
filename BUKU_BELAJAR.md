@@ -1,78 +1,182 @@
 # BUKU INDUK BELAJAR — TERMUX + ARCH LINUX
 
-Dokumen ini adalah titik pusat untuk melanjutkan pembelajaran di chat baru atau setelah jeda.
+Dokumen utama untuk melanjutkan pembelajaran dari chat lama atau chat baru. Buku ini khusus untuk lingkungan Android + Termux + Arch Linux ARM64 + Termux:X11 + XFCE + Neovim + Git.
 
-## Lingkup
-Hanya mencakup lingkungan Android + Termux + Arch Linux ARM64 + Termux:X11, termasuk desktop XFCE, Neovim, dan Git. Proyek lain tidak dicampur ke buku ini.
+## 1. Lingkungan yang sudah terkonfirmasi
 
-## Profil lingkungan yang sudah dikonfirmasi
-- Perangkat: Android 14.
-- Terminal dasar: Termux.
-- Distro: Arch Linux ARM64 melalui PRoot-Distro.
-- Shell Arch menampilkan prompt `root@localhost`.
+- Android 14.
+- Termux F-Droid.
+- PRoot-Distro 5.12.0.
+- Arch Linux ARM64 Generic AArch64 melalui PRoot-Distro.
 - Arsitektur userspace: `aarch64`.
-- Server grafis: Termux:X11, display `:1`.
-- Desktop: XFCE 4.20.
-- Tema: Kali Dark.
-- Ikon: Flat-Remix-Blue-Dark.
-- Terminal: Dracula palette, MesloLGS Nerd Font Mono 11.
-- Editor: Neovim 0.13.0-1.
+- Prompt Arch: `root@localhost`.
+- Termux:X11 nightly, display terakhir yang berhasil: `:1`.
+- XFCE 4.20.
+- Tema Kali Dark.
+- Ikon Flat-Remix-Blue-Dark.
+- Wallpaper bergaya Kali.
+- Panel XFCE dikustomisasi bergaya Kali.
+- Terminal Dracula palette.
+- MesloLGS Nerd Font Mono ukuran 11.
+- Locale UTF-8 berfungsi; Fastfetch pernah menampilkan `en_US.UTF-8`.
+- Neovim 0.13.0-1.
 
-## Peta dokumentasi
+## 2. Peta dokumen
+
 1. `01-PERSIAPAN.md` — reset dan persiapan Termux.
-2. `02-PAKET-DASAR.md` — paket dasar Termux.
-3. `03-ARCH-LINUX.md` — instalasi dan pemeliharaan Arch ARM64.
-4. `04-TERMUX-X11.md` — Termux:X11 dan XFCE.
-5. `05-TROUBLESHOOTING.md` — error dan solusi yang pernah ditemui.
-6. `06-DESKTOP.md` — tema, ikon, panel, dan terminal.
-7. `07-NEOVIM.md` — Neovim, plugin, Python LSP, Black, Gitsigns, LazyGit.
-8. `08-GIT.md` — latihan Git lokal dan merge conflict.
+2. `02-PAKET-DASAR.md` — paket dasar dan komponen X11 Termux.
+3. `03-ARCH-LINUX.md` — instalasi Arch ARM64, keyring, pacman.
+4. `04-TERMUX-X11.md` — menjalankan X11 dan XFCE.
+5. `05-TROUBLESHOOTING.md` — error yang pernah muncul dan solusi.
+6. `06-DESKTOP.md` — tema, ikon, wallpaper, panel, terminal.
+7. `07-NEOVIM.md` — editor, plugin, Python LSP, Black, Git.
+8. `08-GIT.md` — latihan Git sampai merge conflict.
 
-## Progres pembelajaran
+## 3. Termux
 
-### Termux
-- [x] Reset data Termux dan inisialisasi awal.
-- [x] Update/upgrade paket.
-- [x] Memasang proot-distro, wget, curl, git, nano.
+Paket dasar yang berhasil dipasang:
+```sh
+pkg update && pkg upgrade -y
+pkg install proot-distro wget curl git nano -y
+```
 
-### Arch Linux ARM64
-- [x] Instalasi rootfs resmi Generic AArch64.
-- [x] Login dan verifikasi `uname -m = aarch64`.
-- [x] Inisialisasi keyring dan populate archlinuxarm.
-- [x] Penggunaan pacman dan pemeliharaan paket.
+Komponen X11:
+```sh
+pkg install x11-repo
+pkg install termux-x11-nightly
+```
 
-### Desktop Linux
-- [x] Termux:X11 berjalan.
-- [x] XFCE 4.20 berjalan pada display `:1`.
-- [x] Kustomisasi tema, ikon, wallpaper, panel, terminal.
-- [ ] Catat perintah start/stop dan backup konfigurasi aktual secara lengkap.
+Versi yang pernah terlihat: proot-distro 5.12.0 dan termux-x11-nightly 1.03.01+20261208-1_aarch64.
 
-### Neovim dan coding
-- [x] Neovim dan lazy.nvim.
-- [x] Telescope, NvimTree, Dracula.
-- [x] nvim-cmp autocomplete.
-- [x] pylsp dan Pyflakes diagnostics.
-- [x] Conform + Black (pernah timeout saat autformat).
-- [x] Gitsigns.
-- [x] LazyGit dan shortcut `Space gg`.
+## 4. Arch Linux ARM64
 
-### Git
-- [x] init, add, commit, diff, restore.
-- [x] branch, fast-forward merge, revert.
-- [x] merge conflict dan merge commit.
-- [x] Status terakhir repositori latihan: working tree clean.
-- [ ] Git remote, GitHub, push, pull, clone, pull request.
+Rootfs yang digunakan:
+`http://os.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz`
 
-## Titik terakhir yang diketahui
-Tanggal catatan: 24 Desember 2026.
+Perintah instalasi yang tercatat:
+```sh
+proot-distro install http://os.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz --name archlinux
+```
 
-Pengguna baru menyelesaikan latihan merge conflict di repositori lokal:
+Login:
+```sh
+proot-distro login archlinux
+```
+
+Login untuk sesi X11:
+```sh
+proot-distro login --shared-tmp archlinux
+```
+
+Pemeriksaan:
+```sh
+uname -m
+```
+Hasil: `aarch64`.
+
+Keyring:
+```sh
+pacman-key --init
+pacman-key --populate archlinuxarm
+```
+
+Pemeliharaan:
+```sh
+pacman -Syu
+```
+
+## 5. Termux:X11 dan XFCE
+
+**Di Termux:**
+```sh
+termux-x11 :1 &
+proot-distro login --shared-tmp archlinux
+```
+
+**Di Arch:**
+```sh
+export DISPLAY=:1
+xdpyinfo
+export GLYCIN_DISABLE_SANDBOX=i-know-the-risks
+dbus-launch --exit-with-session startxfce4
+```
+
+Rangkaian di atas pernah berhasil menampilkan XFCE 4.20. Display `:0` pernah dicoba pada tahap awal, tetapi alur terakhir yang berhasil menggunakan `:1`.
+
+Perintah stop final dan prosedur backup XFCE belum dibuktikan dari sesi aktif; lihat `04-TERMUX-X11.md`.
+
+## 6. Desktop
+
+Sudah diterapkan:
+- Kali Dark.
+- Flat-Remix-Blue-Dark.
+- Wallpaper Kali-style.
+- Panel XFCE menyerupai Kali.
+- Dracula terminal palette.
+- MesloLGS Nerd Font Mono 11.
+- UTF-8.
+
+Lokasi file wallpaper, tema, font, dan ekspor panel belum diinventarisasi. Jangan menebak path atau menimpa konfigurasi yang sedang bekerja.
+
+## 7. Neovim dan coding
+
+Versi: Neovim 0.13.0-1.
+
+File utama:
+`~/.config/nvim/init.lua`
+
+Plugin manager: lazy.nvim, direktori plugin:
+`~/.local/share/nvim/lazy/`
+
+Plugin yang terpasang:
+- Telescope + plenary.
+- NvimTree + nvim-web-devicons.
+- Dracula.
+- nvim-cmp + cmp-buffer + cmp-nvim-lsp + cmp-path.
+- nvim-lspconfig.
+- Mason + mason-lspconfig.
+- Conform.
+- Gitsigns.
+- LazyGit integration.
+
+Python:
+- python-lsp-server 1.15.0, executable `/usr/sbin/pylsp`.
+- python-pyflakes.
+- python-black 26.12.0.
+- LazyGit v0.68.0.
+
+Shortcut (leader = spasi):
+- Space w: simpan.
+- Space q: keluar.
+- Space ff: cari file.
+- Space fg: cari teks.
+- Space fb: buffer.
+- Space fh: bantuan.
+- Space e: NvimTree.
+- Space f: format.
+- Space gg: LazyGit.
+
+Pyflakes berhasil menampilkan diagnostik untuk variabel yang belum didefinisikan. Black pernah timeout ketika autformat; `:noautocmd w` berhasil menyimpan tanpa autocommand formatter. Gitsigns preview dan stage hunk berhasil diuji.
+
+Konfigurasi lengkap yang aktif masih perlu diekspor langsung dari `init.lua`; jangan menyusun ulang file tersebut dari ingatan.
+
+## 8. Git — titik terakhir latihan
+
+Repositori lokal:
 `~/latihan-git`
 
-Branch aktif: `versi-b`
+Materi selesai:
+- init, add, commit.
+- diff, restore, revert.
+- branch dan switch.
+- fast-forward merge.
+- merge conflict.
+- LazyGit dan Gitsigns.
 
-Merge commit:
-`103b5ef Selesaikan merge conflict`
+Merge conflict terakhir:
+- Branch `versi-a`: `ec25582`.
+- Branch `versi-b`: `696d85b`.
+- Merge commit: `103b5ef Selesaikan merge conflict`.
 
 Isi akhir `app.py`:
 ```python
@@ -80,26 +184,35 @@ print("Versi A")
 print("Fitur baru berhasil dibuat")
 ```
 
-Perintah `git status` terakhir:
+Status terakhir yang dilaporkan:
 ```text
 On branch versi-b
 nothing to commit, working tree clean
 ```
 
-Latihan ini belum dibuktikan sudah di-push ke GitHub. Jangan menyebutnya sudah tersimpan di remote.
+Commit latihan lokal tersebut belum dikonfirmasi di-push ke GitHub. Materi Git remote, clone, push, pull, dan pull request belum selesai.
 
-## Cara melanjutkan di chat baru
-Salin pesan berikut:
+## 9. Daftar pekerjaan dokumentasi yang masih terbuka
 
-> Kawan, lanjutkan pembelajaran Termux + Arch Linux dari Buku Induk di repositori GitHub w1p0nk/Termux-ArchLinux-Guide. Baca BUKU_BELAJAR.md dan dokumen terkait terlebih dahulu. Saya belajar dari HP Android, masih pemula, jadi berikan satu langkah/perintah setiap kali dan tunggu hasil saya sebelum lanjut. Pertahankan konfigurasi yang sudah berfungsi. Titik terakhir saya: Git merge conflict selesai di ~/latihan-git, commit 103b5ef, branch versi-b, working tree clean. Jangan campur proyek lain.
+- [ ] Ekspor isi aktual `~/.config/nvim/init.lua` agar tutorial Neovim dapat direproduksi persis.
+- [ ] Inventaris paket Arch lengkap.
+- [ ] Inventaris file tema, wallpaper, font, dan konfigurasi panel XFCE.
+- [ ] Verifikasi prosedur stop/start desktop dari sesi aktif.
+- [ ] Catat metode backup dan pemulihan konfigurasi desktop.
+- [ ] Pelajari Git remote, clone, push, pull, dan pull request.
 
-## Aturan pembaruan buku
-Setiap sesi belajar:
-1. Perbarui dokumen mata pelajaran yang berubah.
-2. Perbarui checklist progres dan titik terakhir di file ini.
-3. Catat hanya hal yang benar-benar sudah diuji; tandai sisanya belum diverifikasi.
-4. Jangan pernah memasukkan password, token, private key, atau keystore.
-5. Commit/push perubahan dokumentasi ke branch utama repository ini setelah memeriksa isi dan tujuan perubahan.
+## 10. Cara melanjutkan di chat baru
 
-## Catatan batasan
-Dokumentasi ini dirapikan dari riwayat percakapan dan konfigurasi yang pernah dilaporkan berhasil. Bagian yang belum memiliki perintah atau bukti lengkap ditandai belum didokumentasikan, bukan diisi dengan tebakan.
+Salin pesan ini:
+
+> Kawan, lanjutkan pembelajaran Termux + Arch Linux dari Buku Induk di repositori GitHub w1p0nk/Termux-ArchLinux-Guide. Baca BUKU_BELAJAR.md dan dokumen terkait terlebih dahulu. Saya belajar dari HP Android, masih pemula, jadi berikan satu langkah/perintah setiap kali dan tunggu hasil saya sebelum lanjut. Pertahankan konfigurasi yang sudah berfungsi. Titik terakhir latihan Git: merge conflict selesai di ~/latihan-git, commit 103b5ef, branch versi-b, working tree clean. Jangan campur proyek lain.
+
+## 11. Aturan pembaruan
+
+1. Telusuri percakapan lama yang relevan sebelum menyatakan informasi tidak tersedia.
+2. Perbarui dokumen materi dan buku induk setiap kali ada perubahan.
+3. Pisahkan perintah Termux, Arch, dan Neovim.
+4. Catat hasil terminal yang benar-benar terlihat.
+5. Tandai detail yang belum diverifikasi.
+6. Jangan masukkan password, token, private key, atau keystore.
+7. Periksa ulang file GitHub setelah update.
