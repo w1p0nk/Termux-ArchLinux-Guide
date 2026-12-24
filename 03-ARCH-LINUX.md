@@ -1,27 +1,19 @@
-# 03 — Instalasi Arch Linux
+# 03 — Instalasi dan pemeliharaan Arch Linux ARM64
 
-## Status
-- [x] Percobaan image `archlinux/archlinux:latest` selesai diunduh/diekstrak, tetapi tidak dapat login karena memerlukan emulator x86-64.
-- [x] Image x86-64 dihapus; `proot-distro list` mengonfirmasi tidak ada container tersisa.
-- [x] Root filesystem resmi Arch Linux ARM Generic AArch64 berhasil dipasang melalui URL.
-- [x] Berhasil masuk ke shell Arch Linux dengan `proot-distro login archlinux`.
-- [x] Arsitektur terverifikasi: perintah `uname -m` menghasilkan `aarch64`.
-- [ ] Inisialisasi keyring dan pembaruan paket.
-- [ ] Instalasi Termux:X11 dan desktop XFCE.
+## Status terverifikasi
+- [x] Root filesystem resmi Arch Linux ARM Generic AArch64 dipasang melalui PRoot-Distro.
+- [x] Login berhasil dengan `proot-distro login archlinux`.
+- [x] `uname -m` menghasilkan `aarch64`.
+- [x] Keyring diinisialisasi dengan `pacman-key --init`.
+- [x] Kunci Arch Linux ARM dimuat dengan `pacman-key --populate archlinuxarm`.
+- [x] Paket sistem diperbarui; pengguna kemudian memasang paket-paket desktop dan pengembangan yang diperlukan.
+- [x] Arch Linux berjalan sebagai userspace ARM64 di atas kernel Android melalui PRoot.
 
-## Percobaan image x86-64
-Perintah:
-```sh
-proot-distro install --override-alias archlinux archlinux/archlinux:latest
-```
-Instalasi selesai, tetapi login menampilkan:
-```text
-Error: selected container requires emulator package 'qemu-user-x86-64' which is not installed.
-```
-Image tersebut memerlukan emulasi x86-64 pada perangkat Android ARM64. Pengguna memilih menghapus image ini dan tidak memasang QEMU.
+## Percobaan image yang tidak cocok
+Image `archlinux/archlinux:latest` yang dicoba sebelumnya membutuhkan emulasi x86-64. Login menampilkan pesan bahwa `qemu-user-x86-64` tidak terpasang. Image tersebut dihapus; pendekatan ini tidak dilanjutkan.
 
-## Instalasi Arch Linux ARM64 resmi
-Root filesystem resmi Arch Linux ARM Generic AArch64:
+## Instalasi Arch Linux ARM64
+Root filesystem resmi yang digunakan:
 `http://os.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz`
 
 Perintah:
@@ -29,40 +21,66 @@ Perintah:
 proot-distro install http://os.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz --name archlinux
 ```
 
-Hasil pada perangkat:
-- Arsip berhasil diunduh: **790.9 MiB**.
-- Root filesystem berhasil diekstrak.
-- Konfigurasi `/etc/resolv.conf` dan `/etc/hosts` diperbarui.
-- UID dan GID khusus Android didaftarkan.
-- PRoot-Distro menampilkan **`Finished installation.`**.
+Hasil yang tercatat saat instalasi:
+- Arsip sekitar 790.9 MiB berhasil diunduh dan diekstrak.
+- PRoot-Distro menampilkan `Finished installation.`.
 
-## Login dan verifikasi arsitektur
-Perintah:
+## Login dan verifikasi
 ```sh
 proot-distro login archlinux
 uname -m
 ```
 
-Hasil aktual:
+Hasil:
 ```text
-[root@localhost ~]# uname -m
 aarch64
 ```
-Artinya shell Arch Linux ARM64 berhasil dijalankan dan userspace terdeteksi sebagai AArch64.
 
-Catatan: dalam PRoot, kernel tetap menggunakan kernel Android. Rootfs Arch Linux ARM menyediakan userspace ARM64.
+Catatan: PRoot tidak mengganti kernel Android. Arch Linux menyediakan userspace ARM64.
 
-## Langkah berikutnya
-Inisialisasi keyring Arch Linux ARM, lalu perbarui paket. Lakukan bertahap dan periksa hasil setiap perintah.
+## Keyring
+Perintah yang berhasil dijalankan:
+```sh
+pacman-key --init
+pacman-key --populate archlinuxarm
+```
 
-## Referensi
-- PRoot-Distro: https://github.com/termux/proot-distro
-- Arch Linux ARM Generic AArch64: https://archlinuxarm.org/platforms/armv8/generic
+Keduanya selesai tanpa kegagalan yang menghentikan proses.
 
-## Inisialisasi Arch Linux ARM64
+## Pemeliharaan paket
+Perintah pembaruan:
+```sh
+pacman -Syu
+```
 
-- [x] Berhasil login ke container `archlinux`.
-- [x] Verifikasi arsitektur dengan `uname -m`; hasil `aarch64`.
-- [x] Menjalankan `pacman-key --init`; pembuatan master key dan pembaruan trust database selesai.
-- [x] Mendaftarkan kunci resmi dengan `pacman-key --populate archlinuxarm`; kunci diimpor, ditandatangani lokal, dan trust database diperbarui.
-- [ ] Memperbarui sistem dengan `pacman -Syu`.
+Gunakan perintah tersebut secara berkala. Jika pacman meminta konfirmasi, baca perubahan sebelum menyetujui. Jangan mematikan proses pembaruan di tengah jalan.
+
+## Paket dan aplikasi yang sudah dipasang dalam sesi konfigurasi
+Berdasarkan sesi terminal dan konfigurasi yang berhasil:
+- Neovim 0.13.0 (paket Arch ARM64).
+- Python dan Python LSP Server (`python-lsp-server`).
+- Pyflakes (`python-pyflakes`).
+- Black (`python-black`).
+- Git dan LazyGit.
+- Paket pendukung desktop XFCE dan Termux:X11.
+
+Versi yang pernah diverifikasi:
+- Neovim: 0.13.0-1.
+- python-lsp-server: 1.15.0.
+- Black: 26.12.0.
+- LazyGit: v0.68.0.
+
+## Cara masuk dan keluar
+Dari Termux:
+```sh
+proot-distro login archlinux
+```
+Keluar dari shell Arch:
+```sh
+exit
+```
+
+## Catatan keselamatan
+- Jangan menjalankan perintah penghapusan rootfs kecuali memang ingin menghapus seluruh lingkungan Arch.
+- Jangan menyalin perintah dari sumber tidak dikenal tanpa memeriksa isinya.
+- Simpan daftar paket dan konfigurasi penting secara terpisah dari data rahasia.
