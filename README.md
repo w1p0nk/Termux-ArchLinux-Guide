@@ -1,31 +1,38 @@
-# Termux + Arch Linux ARM64 + Termux:X11
+# Panduan Termux + Arch Linux ARM64 + Termux:X11
 
-Dokumentasi instalasi, konfigurasi, pemeliharaan, dan pembelajaran lingkungan Termux + Arch Linux ARM64 di Android.
+Dokumentasi pembelajaran dan konfigurasi lingkungan Linux di Android. Ruang lingkup repositori ini hanya Termux, Arch Linux ARM64, Termux:X11, XFCE, Neovim, dan Git.
 
-## Buku induk
-Mulai dari [BUKU_BELAJAR.md](BUKU_BELAJAR.md) untuk melihat status, urutan materi, dan titik terakhir belajar.
+## Mulai dari sini
 
-## Urutan dokumentasi
-1. [Persiapan Termux](01-PERSIAPAN.md)
+Buka **[BUKU_BELAJAR.md](BUKU_BELAJAR.md)**. Dokumen tersebut berisi peta materi, status yang sudah diuji, titik terakhir belajar, dan pesan untuk melanjutkan di chat baru.
+
+## Urutan panduan
+
+1. [Persiapan dan reset Termux](01-PERSIAPAN.md)
 2. [Paket dasar Termux](02-PAKET-DASAR.md)
 3. [Instalasi dan pemeliharaan Arch Linux ARM64](03-ARCH-LINUX.md)
 4. [Termux:X11 dan XFCE](04-TERMUX-X11.md)
-5. [Kustomisasi desktop](06-DESKTOP.md)
+5. [Kustomisasi desktop XFCE](06-DESKTOP.md)
 6. [Neovim untuk coding](07-NEOVIM.md)
-7. [Git dan latihan konflik merge](08-GIT.md)
-8. [Pemecahan masalah](05-TROUBLESHOOTING.md)
-
-## Prinsip pencatatan
-- Satu langkah per satu waktu; verifikasi hasil sebelum lanjut.
-- Bedakan status **selesai**, **belum diverifikasi**, dan **rencana**.
-- Catat perintah dan hasil yang benar-benar terlihat.
-- Jangan simpan password, token, private key, atau keystore di repository.
-- Setelah sesi belajar, perbarui buku induk dan dokumen materi terkait.
+7. [Git dari dasar sampai merge conflict](08-GIT.md)
+8. [Troubleshooting](05-TROUBLESHOOTING.md)
 
 ## Lingkungan yang sudah terkonfirmasi
-- Android 14 dan Termux.
+
+- Android 14 + Termux.
 - Arch Linux ARM64 melalui PRoot-Distro.
-- Arsitektur userspace: `aarch64`.
-- Termux:X11 dengan display `:1`.
+- Userspace `aarch64`.
+- Termux:X11 display `:1`.
 - XFCE 4.20.
-- Neovim 0.13.0 pada Arch ARM64.
+- Kali Dark, Flat-Remix-Blue-Dark, wallpaper bergaya Kali.
+- Terminal Dracula dan MesloLGS Nerd Font Mono ukuran 11.
+- Neovim 0.13.0-1, Python LSP, Pyflakes, Black, Gitsigns, LazyGit.
+
+## Standar isi dokumentasi
+
+- Perintah diberi label jelas: **Termux**, **Arch**, atau **Neovim**.
+- Tutorial berisi urutan langkah, tujuan, dan cara verifikasi.
+- Hanya hasil yang pernah diuji yang ditandai selesai.
+- Detail yang belum ditemukan ditandai belum diverifikasi, bukan diisi dengan tebakan.
+- Jangan memasukkan password, token, private key, atau keystore ke repository.
+- Setelah sesi belajar, perbarui materi dan buku induk.
