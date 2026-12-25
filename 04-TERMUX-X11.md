@@ -111,11 +111,65 @@ Pernah terjadi kondisi proses Termux:X11 terdeteksi, tetapi direktori socket yan
 
 Pada percobaan awal pernah digunakan `:0`, tetapi konfigurasi sesi yang kemudian berhasil dan dipakai adalah `:1`. Gunakan `:1` secara konsisten pada alur utama di atas.
 
-## 9. Menghentikan desktop
+## 9. Menghentikan desktop dan layanan
 
-Untuk menghentikan XFCE, tutup sesi desktop melalui mekanisme keluar/log out XFCE atau hentikan proses sesi dari terminal yang menjalankannya. Setelah itu, server Termux:X11 dapat dihentikan dari Termux sesuai proses yang sedang berjalan.
+Urutan berikut sudah diuji pada perangkat pengguna:
 
-**Catatan:** perintah stop final yang persis digunakan pengguna belum terekam dengan bukti terminal yang cukup. Karena itu, panduan ini tidak menetapkan perintah `kill` atau kombinasi tombol tertentu sebagai prosedur baku. Periksa proses aktif sebelum menghentikan apa pun.
+### 9.1 Logout XFCE
+
+Pilih **Log Out** dari menu XFCE. Setelah kembali ke layar Termux:X11, periksa dari Termux:
+
+```sh
+pgrep -af 'startxfce4|xfce4-session'
+```
+
+Jika tidak ada output, proses sesi XFCE sudah berhenti.
+
+### 9.2 Hentikan server Termux:X11
+
+Periksa PID server:
+
+```sh
+pgrep -af termux-x11
+```
+
+Pastikan proses yang ditemukan memang server pada display `:1`. Periksa detail PID yang tampil (ganti `PID` dengan angka hasil pemeriksaan):
+
+```sh
+ps -p PID -o pid,ppid,stat,args
+```
+
+Jika sudah dipastikan benar, hentikan dengan sinyal TERM (ganti `PID` dengan angka yang sama):
+
+```sh
+kill -TERM PID
+```
+
+Verifikasi:
+
+```sh
+pgrep -af termux-x11
+```
+
+Pada pengujian, tidak ada output setelah server dihentikan.
+
+### 9.3 Hentikan PulseAudio Termux
+
+Jalankan:
+
+```sh
+pulseaudio --kill
+```
+
+Verifikasi proses tanpa menjalankan klien audio:
+
+```sh
+pgrep -af pulseaudio
+```
+
+Pada pengujian, tidak ada output. Setelah shutdown, gunakan pemeriksaan proses tersebut; jangan mengandalkan `pactl info` sebagai satu-satunya bukti bahwa daemon masih berjalan.
+
+**Catatan penting:** jangan memakai PID contoh dari sesi lama. PID berubah setiap kali proses dibuat. Selalu periksa PID yang sedang aktif dan pastikan nama prosesnya sebelum menghentikannya. Prosedur ini menghentikan layanan, bukan menghapus data atau konfigurasi.
 
 
 ## 10. Skrip otomatis untuk memulai Arch + XFCE
@@ -190,7 +244,7 @@ Jika skrip meminta konfirmasi, buka aplikasi Termux:X11 di Android, kembali ke T
 - XFCE berhasil dibuka melalui skrip, di-logout, dan dibuka kembali melalui skrip.
 - Dari terminal XFCE, `pactl info` berhasil terhubung ke PulseAudio di `127.0.0.1`.
 
-**Batas verifikasi:** koneksi ke server PulseAudio sudah terbukti, tetapi uji pemutaran suara aktual setelah menggunakan skrip belum dicatat. Aplikasi Termux:X11 tetap perlu dibuka di Android bila belum tampil. Skrip ini memeriksa proses server, bukan memastikan aplikasi Android X11 sedang berada di depan layar.
+**Batas verifikasi:** aplikasi Termux:X11 tetap perlu dibuka di Android bila belum tampil. Skrip ini memeriksa proses server, bukan memastikan aplikasi Android X11 sedang berada di depan layar.
 
 ### Cara menjalankan berikutnya
 
@@ -206,7 +260,7 @@ Dari Termux:
 - [x] Arch masuk dengan `--shared-tmp`.
 - [x] `DISPLAY=:1` dan `xdpyinfo` berhasil.
 - [x] XFCE 4.20 berhasil tampil.
-- [ ] Dokumentasikan prosedur stop final yang dipakai sehari-hari setelah diperiksa dari sesi aktif.
+- [x] Logout XFCE, hentikan server Termux:X11 dengan `kill -TERM` pada PID yang sudah diverifikasi, lalu hentikan PulseAudio dengan `pulseaudio --kill`; seluruh proses diperiksa ulang dengan `pgrep`.
 
 
 ## 11. Verifikasi pemutaran suara aktual
