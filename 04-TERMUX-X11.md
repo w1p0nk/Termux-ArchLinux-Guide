@@ -160,11 +160,11 @@ read -r
 # 4. Masuk Arch dan jalankan XFCE
 echo "[+] Memulai Arch Linux + XFCE..."
 
-proot-distro login --shared-tmp \\
-    --env DISPLAY=:1 \\
-    --env PULSE_SERVER=127.0.0.1 \\
-    --env GLYCIN_DISABLE_SANDBOX=i-know-the-risks \\
-    archlinux -- bash -lc \\
+proot-distro login --shared-tmp \
+    --env DISPLAY=:1 \
+    --env PULSE_SERVER=127.0.0.1 \
+    --env GLYCIN_DISABLE_SANDBOX=i-know-the-risks \
+    archlinux -- bash -lc \
     'exec dbus-launch --exit-with-session startxfce4'
 ```
 
