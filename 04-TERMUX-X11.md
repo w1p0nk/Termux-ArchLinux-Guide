@@ -275,3 +275,78 @@ Pengguna mengonfirmasi suara terdengar dari perangkat Android. Dengan demikian, 
 
 - [x] Koneksi klien Arch ke PulseAudio.
 - [x] Pemutaran suara aktual terdengar.
+
+
+## 12. Skrip otomatis untuk menghentikan layanan
+
+Skrip dibuat di Termux pada `~/stop-arch.sh`. Skrip ini dijalankan dari **Termux utama**, bukan dari terminal XFCE.
+
+Buat file:
+```sh
+nano ~/stop-arch.sh
+```
+
+Isi yang diuji:
+```bash
+#!/data/data/com.termux/files/usr/bin/bash
+
+echo "=== STOP ARCH LINUX + XFCE ==="
+
+# Pastikan XFCE sudah logout
+if pgrep -f 'startxfce4|xfce4-session' >/dev/null 2>&1; then
+    echo "[!] XFCE masih berjalan."
+    echo "Logout XFCE terlebih dahulu."
+    exit 1
+fi
+
+# Hentikan Termux:X11
+echo "[+] Menghentikan Termux:X11..."
+pkill -TERM -f 'termux-x11.*:1' 2>/dev/null || true
+
+# Hentikan PulseAudio
+echo "[+] Menghentikan PulseAudio..."
+pulseaudio --kill 2>/dev/null || true
+
+echo "[OK] Shutdown selesai."
+```
+
+Beri izin eksekusi:
+```sh
+chmod +x ~/stop-arch.sh
+```
+
+### Urutan shutdown yang diuji
+
+1. Dari menu XFCE pilih **Log Out**.
+2. Tunggu sampai kembali ke Termux utama.
+3. Periksa sesi desktop dan PRoot:
+   ```sh
+   pgrep -af 'proot|startxfce4|xfce4-session|dbus-launch'
+   ```
+   Pada pengujian, hasil kosong. Artinya sesi PRoot/Arch dan desktop sudah selesai setelah logout.
+4. Jalankan:
+   ```sh
+   ~/stop-arch.sh
+   ```
+5. Verifikasi:
+   ```sh
+   pgrep -af 'termux-x11|pulseaudio|proot|startxfce4|xfce4-session'
+   ```
+   Pada pengujian, hasil kosong.
+
+**Batas penting:** skrip ini tidak membunuh proses PRoot/Arch secara paksa. Proses sesi PRoot selesai setelah XFCE di-logout; pemeriksaan PRoot dilakukan sebelum skrip dijalankan. Skrip hanya menghentikan server Termux:X11 dan PulseAudio setelah memastikan proses XFCE tidak terdeteksi. Jangan menjalankan skrip saat XFCE masih aktif.
+
+### Verifikasi siklus penuh
+
+Setelah shutdown terverifikasi, jalankan lagi `~/start-arch.sh`, buka aplikasi Termux:X11 bila diminta, dan tekan Enter. Pada pengujian, desktop muncul kembali. Dari terminal XFCE:
+```sh
+pactl info
+speaker-test -t sine -f 440 -c 2 -l 1
+```
+`pactl info` menampilkan `Server String: 127.0.0.1`, `Is Local: no`, server PulseAudio 17.0-dirty dan sink `OpenSL_ES_sink`. Pengguna mengonfirmasi tes speaker menghasilkan suara.
+
+- [x] Skrip shutdown dibuat dan diberi izin eksekusi.
+- [x] Logout XFCE dilakukan sebelum shutdown.
+- [x] Proses Termux:X11 dan PulseAudio berhenti setelah skrip.
+- [x] Startup ulang berhasil setelah shutdown.
+- [x] Koneksi PulseAudio dan suara aktual berhasil setelah startup ulang.
