@@ -207,3 +207,17 @@ Dari Termux:
 - [x] `DISPLAY=:1` dan `xdpyinfo` berhasil.
 - [x] XFCE 4.20 berhasil tampil.
 - [ ] Dokumentasikan prosedur stop final yang dipakai sehari-hari setelah diperiksa dari sesi aktif.
+
+
+## 11. Verifikasi pemutaran suara aktual
+
+Setelah desktop dibuka melalui skrip `~/start-arch.sh`, perintah berikut dijalankan dari terminal XFCE:
+
+```sh
+speaker-test -t sine -f 440 -c 2 -l 1
+```
+
+Pengguna mengonfirmasi suara terdengar dari perangkat Android. Dengan demikian, pemutaran audio melalui jalur Arch → PulseAudio Termux → output Android telah teruji pada sesi ini.
+
+- [x] Koneksi klien Arch ke PulseAudio.
+- [x] Pemutaran suara aktual terdengar.
