@@ -103,7 +103,7 @@ dbus-launch --exit-with-session startxfce4
 
 Rangkaian di atas pernah berhasil menampilkan XFCE 4.20. Display `:0` pernah dicoba pada tahap awal, tetapi alur terakhir yang berhasil menggunakan `:1`.
 
-Prosedur startup otomatis melalui `~/start-arch.sh` sudah diuji dua kali, termasuk logout lalu membuka XFCE kembali. Detail skrip dan batas verifikasinya ada di `04-TERMUX-X11.md`. Pemutaran suara aktual setelah startup script sudah berhasil diuji: `speaker-test -t sine -f 440 -c 2 -l 1` menghasilkan suara yang terdengar di perangkat Android. Prosedur backup XFCE masih perlu diuji/didokumentasikan.
+Prosedur startup otomatis melalui `~/start-arch.sh` sudah diuji beberapa kali, termasuk siklus logout dan startup ulang. Pemutaran suara aktual setelah startup script sudah berhasil diuji: `speaker-test -t sine -f 440 -c 2 -l 1` menghasilkan suara yang terdengar di perangkat Android. Prosedur shutdown juga sudah diuji: logout XFCE, hentikan proses Termux:X11 dengan `kill -TERM` setelah memverifikasi PID, lalu hentikan PulseAudio dengan `pulseaudio --kill`; proses diperiksa ulang memakai `pgrep`. Rincian langkah dan kehati-hatian ada di `04-TERMUX-X11.md`. Prosedur backup XFCE masih perlu diuji/didokumentasikan.
 
 ## 6. Desktop
 
@@ -199,7 +199,7 @@ Commit latihan lokal tersebut belum dikonfirmasi di-push ke GitHub. Materi Git r
 - [ ] Inventaris file tema, wallpaper, font, dan konfigurasi panel XFCE.
 - [x] Verifikasi logout XFCE lalu jalankan ulang desktop melalui `~/start-arch.sh`.
 - [x] Uji pemutaran suara aktual setelah startup script; suara terdengar di perangkat Android.
-- [ ] Dokumentasikan prosedur penghentian server Termux:X11 secara terpisah.
+- [x] Dokumentasikan prosedur shutdown XFCE, Termux:X11, dan PulseAudio yang sudah diuji.
 - [ ] Catat metode backup dan pemulihan konfigurasi desktop.
 - [ ] Pelajari Git remote, clone, push, pull, dan pull request.
 
