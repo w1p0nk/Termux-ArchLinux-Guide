@@ -117,6 +117,88 @@ Untuk menghentikan XFCE, tutup sesi desktop melalui mekanisme keluar/log out XFC
 
 **Catatan:** perintah stop final yang persis digunakan pengguna belum terekam dengan bukti terminal yang cukup. Karena itu, panduan ini tidak menetapkan perintah `kill` atau kombinasi tombol tertentu sebagai prosedur baku. Periksa proses aktif sebelum menghentikan apa pun.
 
+
+## 10. Skrip otomatis untuk memulai Arch + XFCE
+
+Skrip berikut dibuat di Termux pada `~/start-arch.sh`. Alur ini sudah diuji dua kali: desktop berhasil terbuka, sesi dapat di-logout, lalu desktop berhasil dibuka kembali.
+
+Buat file:
+```sh
+nano ~/start-arch.sh
+```
+
+Isi file:
+```bash
+#!/data/data/com.termux/files/usr/bin/bash
+
+echo "=== START ARCH LINUX + XFCE ==="
+
+# 1. Periksa PulseAudio
+if ! pactl info >/dev/null 2>&1; then
+    echo "[+] Menjalankan PulseAudio..."
+    pulseaudio --start --exit-idle-time=-1
+    sleep 2
+else
+    echo "[OK] PulseAudio sudah aktif."
+fi
+
+# 2. Periksa Termux:X11
+if ! pgrep -f 'termux-x11.*:1' >/dev/null 2>&1; then
+    echo "[+] Menjalankan Termux:X11..."
+    termux-x11 :1 &
+    sleep 2
+else
+    echo "[OK] Termux:X11 sudah aktif."
+fi
+
+# 3. Instruksi membuka aplikasi X11
+echo
+echo "Jika belum, buka aplikasi Termux:X11 di Android."
+echo "Tekan Enter setelah layar X11 siap."
+read -r
+
+# 4. Masuk Arch dan jalankan XFCE
+echo "[+] Memulai Arch Linux + XFCE..."
+
+proot-distro login --shared-tmp \\
+    --env DISPLAY=:1 \\
+    --env PULSE_SERVER=127.0.0.1 \\
+    --env GLYCIN_DISABLE_SANDBOX=i-know-the-risks \\
+    archlinux -- bash -lc \\
+    'exec dbus-launch --exit-with-session startxfce4'
+```
+
+Beri izin eksekusi:
+```sh
+chmod +x ~/start-arch.sh
+```
+
+Jalankan:
+```sh
+~/start-arch.sh
+```
+
+Jika skrip meminta konfirmasi, buka aplikasi Termux:X11 di Android, kembali ke Termux, lalu tekan Enter.
+
+### Pemeriksaan yang telah berhasil
+
+- `pactl info` di Termux menampilkan server PulseAudio lokal dan sink `OpenSL_ES_sink`.
+- `pgrep -af termux-x11` menampilkan server pada display `:1`.
+- `proot-distro login --help` mengonfirmasi format `CONTAINER -- COMMAND`.
+- `proot-distro login --shared-tmp --env ... archlinux -- printenv ...` menampilkan nilai `:1`, `127.0.0.1`, dan `i-know-the-risks`.
+- `dbus-launch` dan `startxfce4` ditemukan di `/usr/sbin`.
+- XFCE berhasil dibuka melalui skrip, di-logout, dan dibuka kembali melalui skrip.
+- Dari terminal XFCE, `pactl info` berhasil terhubung ke PulseAudio di `127.0.0.1`.
+
+**Batas verifikasi:** koneksi ke server PulseAudio sudah terbukti, tetapi uji pemutaran suara aktual setelah menggunakan skrip belum dicatat. Aplikasi Termux:X11 tetap perlu dibuka di Android bila belum tampil. Skrip ini memeriksa proses server, bukan memastikan aplikasi Android X11 sedang berada di depan layar.
+
+### Cara menjalankan berikutnya
+
+Dari Termux:
+```sh
+~/start-arch.sh
+```
+
 ## Status
 
 - [x] Termux:X11 tersedia di Termux.
