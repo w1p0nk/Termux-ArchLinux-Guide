@@ -688,3 +688,20 @@ TEST_EXIT=0
 ```
 
 Status: **PASS 37/37** untuk pemeriksaan API dan skenario di atas pada GLIBC 2.44 terisolasi di Termux ARM64. Hasil ini tidak membuktikan seluruh sintaks regex, seluruh locale/collation, atau semua kemungkinan flag dan perilaku pattern matching.
+
+## Pengujian sistem terpadu final — 28 Desember 2026
+
+Program `glibc_final_system_test.c` dikompilasi untuk AArch64 GNU/Linux dan dijalankan melalui loader GLIBC 2.44 terisolasi. Pengujian tambahan mencakup identitas/kernel architecture, UID/GID, `sysconf`, batas file descriptor, pipe dua arah satu arah (write/read/verifikasi payload), penanganan sinyal, file sementara dan operasi I/O, metadata file, serta fork/wait dan status keluar child.
+
+Output yang dilaporkan pengguna:
+
+```text
+FINAL_TOTAL=27
+FINAL_FAILURES=0
+GLIBC_FINAL_SYSTEM_TEST_PASSED
+TEST_EXIT=0
+```
+
+Status: **PASS 27/27, 0 FAIL** untuk skenario tambahan tersebut. Pada salinan output yang dikirim, baris `TEST_25 fork: PASS` tampak tercetak dua kali, sedangkan penghitung final melaporkan 27 pemeriksaan dan nol kegagalan. Hasil ini bukan bukti seluruh API GLIBC atau seluruh kompatibilitas Linux.
+
+Catatan lingkungan saat inventaris: Clang 21.1.8, target AArch64 Android; loader GLIBC 2.44 tersedia. Memori tersedia sekitar 1,2 GiB saat pengukuran, sehingga pengujian tekanan memori berat tidak diulang. Hasil pengujian terdahulu tetap dihitung; tes yang terhalang syscall/kernel atau batas lingkungan tetap dicatat sebagai BLOCKED, bukan FAIL GLIBC.
