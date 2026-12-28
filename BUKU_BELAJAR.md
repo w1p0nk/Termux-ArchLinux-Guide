@@ -1,6 +1,6 @@
 # BUKU INDUK BELAJAR — TERMUX + ARCH LINUX
 
-Dokumen utama untuk melanjutkan pembelajaran dari chat lama atau chat baru. Buku ini khusus untuk lingkungan Android + Termux + Arch Linux ARM64 + Termux:X11 + XFCE + Neovim + Git.
+Dokumen utama untuk melanjutkan pembelajaran dari chat lama atau chat baru. Buku ini khusus untuk lingkungan Android + Termux + Arch Linux ARM64 + Termux:X11 + XFCE + Neovim + Git, serta pengujian userspace Linux terisolasi di Termux.
 
 ## 1. Lingkungan yang sudah terkonfirmasi
 
@@ -31,6 +31,7 @@ Dokumen utama untuk melanjutkan pembelajaran dari chat lama atau chat baru. Buku
 6. `06-DESKTOP.md` — tema, ikon, wallpaper, panel, terminal.
 7. `07-NEOVIM.md` — editor, plugin, Python LSP, Black, Git.
 8. `08-GIT.md` — latihan Git sampai merge conflict.
+9. `09-GLIBC-2.44-TESTING.md` — hasil uji GLIBC 2.44 terisolasi di Termux ARM64, prosedur kompilasi, dan batas kompatibilitas.
 
 ## 3. Termux
 
@@ -192,7 +193,34 @@ nothing to commit, working tree clean
 
 Commit latihan lokal tersebut belum dikonfirmasi di-push ke GitHub. Materi Git remote, clone, push, pull, dan pull request belum selesai.
 
-## 9. Daftar pekerjaan dokumentasi yang masih terbuka
+## 9. Pengujian GLIBC 2.44 di Termux
+
+GLIBC 2.44-0 dijalankan secara terisolasi melalui loader `ld-linux-aarch64.so.1` dari direktori uji di HOME, bukan menggantikan Bionic Android. Binary dijalankan dengan pola:
+
+```sh
+G="$HOME/glibc-test/data/data/com.termux/files/usr/glibc"
+L="$G/lib/ld-linux-aarch64.so.1"
+env -u LD_PRELOAD "$L" --library-path "$G/lib" "$HOME/NAMA_BINARY"
+```
+
+Hasil yang sudah terverifikasi:
+- Loader dan program hello.
+- `fork()`, `waitpid()`, `execve()`, dan `forkpty()`.
+- Anonymous `mmap`, `mprotect`, `munmap`.
+- File-backed `MAP_SHARED`, `msync`, verifikasi data, dan shared mapping antar-proses.
+- 4 pthread dengan 400.000 iterasi.
+- `dlopen("libm.so.6")`, `dlsym("cos")`, `dlclose()`; hasil cos(0) = 1.0.
+- Signal `SIGUSR1`, mutex, condition variable, dan sinkronisasi antar-thread.
+- IPC multiproses 160.000/160.000 transaksi dalam uji gabungan tekanan 256 MiB, 512 MiB, dan 1 GiB.
+- Uji 128 MiB selama 30 menit selesai; 1,5 GiB dihentikan watchdog dan berstatus ABORTED, bukan PASS.
+
+Kompilasi signal membutuhkan header ARM64 Termux `$PREFIX/include/aarch64-linux-android` dan header kernel `$PREFIX/include` sebagai tambahan include path. Linking program uji dilakukan langsung ke `libc.so.6` dan `libc_nonshared.a` karena path absolut dalam linker script bawaan tidak cocok dengan lokasi ekstraksi. File GLIBC asli tidak diubah.
+
+**Batas:** hasil ini tidak membuktikan seluruh syscall Linux, seluruh aplikasi/library, namespace, mount, networking, systemd, ketahanan OOM, atau stabilitas jangka panjang. Jangan mengganti libc Android dengan GLIBC berdasarkan pengujian ini.
+
+Rincian output, prosedur kompilasi, status setiap tes, dan kendala ada di `09-GLIBC-2.44-TESTING.md`.
+
+## 10. Daftar pekerjaan dokumentasi yang masih terbuka
 
 - [ ] Ekspor isi aktual `~/.config/nvim/init.lua` agar tutorial Neovim dapat direproduksi persis.
 - [ ] Inventaris paket Arch lengkap.
@@ -203,13 +231,13 @@ Commit latihan lokal tersebut belum dikonfirmasi di-push ke GitHub. Materi Git r
 - [ ] Catat metode backup dan pemulihan konfigurasi desktop.
 - [ ] Pelajari Git remote, clone, push, pull, dan pull request.
 
-## 10. Cara melanjutkan di chat baru
+## 11. Cara melanjutkan di chat baru
 
 Salin pesan ini:
 
 > Kawan, lanjutkan pembelajaran Termux + Arch Linux dari Buku Induk di repositori GitHub w1p0nk/Termux-ArchLinux-Guide. Baca BUKU_BELAJAR.md dan dokumen terkait terlebih dahulu. Saya belajar dari HP Android, masih pemula, jadi berikan satu langkah/perintah setiap kali dan tunggu hasil saya sebelum lanjut. Pertahankan konfigurasi yang sudah berfungsi. Titik terakhir latihan Git: merge conflict selesai di ~/latihan-git, commit 103b5ef, branch versi-b, working tree clean. Jangan campur proyek lain.
 
-## 11. Aturan pembaruan
+## 12. Aturan pembaruan
 
 1. Telusuri percakapan lama yang relevan sebelum menyatakan informasi tidak tersedia.
 2. Perbarui dokumen materi dan buku induk setiap kali ada perubahan.
