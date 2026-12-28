@@ -315,3 +315,13 @@ Rincian prosedur, output, dan batas pengujian ada di `09-GLIBC-2.44-TESTING.md`.
 - Batas hasil: pengujian ini memeriksa API dan operasi dasar yang tercantum, bukan seluruh perilaku pthread. Atribut scheduling tidak membuktikan fairness atau perilaku scheduler saat contention. Condition variable diuji untuk timeout yang diharapkan; signal/broadcast tanpa waiter aktif tidak dipakai sebagai bukti wake-up waiter.
 
 Rincian kelompok, prosedur, output, dan batas pengujian ada di `09-GLIBC-2.44-TESTING.md`.
+
+
+### Tambahan hasil GLIBC — 28 Desember 2026 (POSIX semaphore batch 20)
+
+- **PASS 20/20**: semaphore dasar (`sem_init`, `sem_post`, `sem_trywait`, `sem_destroy`); timeout `sem_timedwait` dan `sem_clockwait`; sinkronisasi empat thread dengan 4.000 post/wait; serta semaphore process-shared pada anonymous `MAP_SHARED` setelah `fork()`.
+- Output: `BATCH20_TOTAL=20`, `BATCH20_FAILURES=0`, `GLIBC_SEM_BATCH20_PASSED`, `TEST_EXIT=0`.
+- Catatan transkrip: baris `TEST_16 fork_child: PASS` tampak dua kali pada salinan output; penghitung program tetap total 20 dan nol kegagalan. Duplikasi tidak dihitung sebagai tes tambahan.
+- Batas hasil: hanya skenario API dan jumlah operasi yang tercatat; belum membuktikan seluruh pola semaphore atau stabilitas jangka panjang.
+
+Rincian program, output, dan batas pengujian ada di `09-GLIBC-2.44-TESTING.md`.
