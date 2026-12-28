@@ -644,3 +644,27 @@ TEST_EXIT=0
 ```
 
 Hasil: **PASS 30/30, 0 FAIL**. Ini memverifikasi fungsi dan skenario waktu yang tercantum pada Termux/Android dengan GLIBC 2.44 melalui loader terisolasi. Pengujian ini tidak membuktikan seluruh perilaku clock kernel, ketepatan waktu real-time, semua zona waktu/DST, atau seluruh kompatibilitas POSIX.
+
+
+## 18. Locale, internationalization, dan character encoding — batch 30
+
+Program `glibc_i18n30` menjalankan 30 pemeriksaan dalam lima kelompok:
+
+1. Locale dasar: `setlocale`, `localeconv`, pemisah desimal/ribuan, serta kategori `LC_NUMERIC` dan `LC_TIME`.
+2. Informasi locale melalui `nl_langinfo`: codeset, radix, thousands separator, nama hari, dan nama bulan.
+3. Multibyte dan wide character: `MB_CUR_MAX`, `mbrtowc`, `wcrtomb`, `mbstowcs`, `wcstombs`, `wcslen`, `wcscmp`, `iswalpha`, `iswdigit`, dan `iswspace`.
+4. Konversi `iconv`: pembukaan UTF-8 ke UTF-8, konversi teks, verifikasi keluaran, flush, dan penutupan.
+5. Fungsi karakter ASCII: `toupper`, `tolower`, `isalpha`, `isdigit`, `isupper`, dan `islower` (sebagian digabung dalam pemeriksaan gabungan).
+
+Percobaan pertama menghasilkan 31 PASS tetapi penghitung tidak cocok dengan target. Pemeriksaan fungsi karakter digabung; percobaan berikutnya menghasilkan 28 PASS karena dua pemeriksaan belum tercakup. Dua pemeriksaan `isupper` dan `islower` kemudian ditambahkan. Setelah kompilasi ulang dan eksekusi ulang, output final:
+
+```text
+BATCH30_TOTAL=30
+BATCH30_FAILURES=0
+GLIBC_I18N30_PASSED
+TEST_EXIT=0
+```
+
+Status: **PASS 30/30, 0 FAIL, tanpa SKIP**.
+
+Batas hasil: pengujian locale memakai locale `C` dan konversi UTF-8. Ini tidak membuktikan bahwa data locale `id_ID.UTF-8` atau `zh_CN.UTF-8` tersedia, dan tidak mencakup seluruh locale, charset, atau konversi iconv.
