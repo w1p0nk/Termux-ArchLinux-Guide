@@ -277,3 +277,12 @@ Hasil ini terbatas pada skenario empat thread tersebut. Rincian program dan outp
 - Penanda akhir: `GLIBC_PTHREAD_SPIN_ONCE_PASSED`, `TEST_EXIT=0`.
 
 Rincian output dan batas pengujian ada di `09-GLIBC-2.44-TESTING.md`.
+
+
+### Tambahan hasil pthread — 28 Desember 2026 (atribut rwlock)
+
+- `PTHREAD_RWLOCK_PREFER_READER_NP`: **PASS**; atribut dapat dipasang, dibaca kembali, dan digunakan untuk operasi read/write lock dasar.
+- `PTHREAD_RWLOCK_PREFER_WRITER_NONRECURSIVE_NP`: **PASS** dengan pemeriksaan dan operasi dasar yang sama.
+- Penanda akhir: `GLIBC_RWLOCK_ATTR_TEST_PASSED`, `TEST_EXIT=0`.
+
+Catatan: pengujian ini belum mengukur fairness atau prioritas aktual saat reader dan writer berkompetisi. Rincian ada di `09-GLIBC-2.44-TESTING.md`.
