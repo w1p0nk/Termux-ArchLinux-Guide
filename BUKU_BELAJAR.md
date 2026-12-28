@@ -509,3 +509,14 @@ Rincian dan batas kesimpulan dicatat di `09-GLIBC-2.44-TESTING.md`.
 - Exit 2 berarti program diagnostik menemukan request masih pending, bukan crash GLIBC. Penyebab dan status akhir setelah masa observasi belum diketahui.
 
 Investigasi asynchronous DNS cancellation tetap **TERBUKA**. Rincian prosedur dan batas kesimpulan ada di `09-GLIBC-2.44-TESTING.md`.
+
+
+### Tambahan investigasi asynchronous DNS — EAI_CANCELED dan status internal (28 Desember 2026)
+
+- Uji 10 request pada Arch GLIBC 2.43 dan GLIBC 2.44 menghasilkan pola yang sama: masing-masing runtime mendapat dua `gai_cancel() = EAI_CANCELED`, tetapi `gai_error()` dan `gaicb.__return` tetap `EAI_INPROGRESS` sampai akhir pengamatan 30 detik.
+- Ringkasan tiap runtime: 8 selesai, 0 status canceled, 2 pending; exit diagnostik 2.
+- Pemeriksaan kode sumber GLIBC 2.44 menunjukkan `gai_cancel()` mengembalikan `EAI_CANCELED` ketika `__gai_remove_request()` berhasil mengeluarkan request yang belum berjalan dari antrean. Fungsi penghapusan antrean tersebut tidak mengubah `gaicbp->__return`; status itu sebelumnya diinisialisasi menjadi `EAI_INPROGRESS` saat enqueue.
+- Manual API menyatakan pembatalan yang berhasil seharusnya membuat `gai_error()` melaporkan `EAI_CANCELED`. Karena hasil runtime tetap pending, terdapat ketidaksesuaian antara nilai balik cancellation dan status internal yang dilaporkan.
+- Hasil identik pada kedua versi tidak membuktikan regresi GLIBC 2.44. Pending selama 30 detik bukan bukti hang permanen; exit 2 adalah hasil diagnostik, bukan crash.
+
+Rincian prosedur, sumber kode, output, dan batas kesimpulan ada di `09-GLIBC-2.44-TESTING.md`.
