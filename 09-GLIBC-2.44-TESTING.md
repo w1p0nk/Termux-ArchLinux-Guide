@@ -479,3 +479,26 @@ TEST_EXIT=0
 Hasil: **28 PASS, 2 SKIP, 0 FAIL**. Hard link tidak dapat dibuat karena `link()` mengembalikan `EACCES (Permission denied)` pada lingkungan filesystem Termux/Android yang diuji. Karena hard link tidak terbentuk, pemeriksaan kesamaan inode dinyatakan tidak berlaku dan di-SKIP. Ini adalah pembatasan izin lingkungan pada pengujian ini, bukan bukti bug GLIBC dan bukan hasil PASS untuk fitur hard link. Symbolic link dan `readlink()` berhasil. Seluruh pemeriksaan lain, termasuk cleanup, PASS.
 
 Status: **PASS WITH SKIPS** untuk 30 pemeriksaan terhitung; dua pemeriksaan hard link tidak dijalankan karena pembatasan izin. Hasil ini tidak membuktikan seluruh perilaku filesystem POSIX atau kompatibilitas semua filesystem Android.
+
+
+## 19. Filesystem lanjutan — batch 30
+
+Program `glibc_fs_advanced30` menjalankan 30 pemeriksaan dalam enam kelompok:
+
+1. Directory stream: pembuatan file uji, `opendir()`, `readdir()`, pencarian dua nama file, `telldir()`, `seekdir()`, `rewinddir()`, dan `closedir()`.
+2. Permission: `chmod()`, verifikasi bit mode dengan `stat()`, `fchmod()`, verifikasi dengan `fstat()`, dan `access()`.
+3. Timestamp: `utimensat()` dan verifikasi mtime; `futimens()` dan verifikasi mtime melalui file descriptor.
+4. Truncate dan sinkronisasi: `truncate()`, verifikasi ukuran, `fsync()`, dan `fdatasync()`.
+5. File descriptor: `dup()`, `dup2()`, verifikasi offset bersama pada descriptor hasil duplikasi, dan penutupan descriptor duplikat.
+6. Standard I/O: `fdopen()`, `fputs()`, `fflush()`, dan `fclose()`.
+
+Output runtime final:
+
+```text
+BATCH30_TOTAL=30
+BATCH30_FAILURES=0
+GLIBC_FS_ADVANCED30_PASSED
+TEST_EXIT=0
+```
+
+Hasil: **PASS 30/30, 0 FAIL, tanpa SKIP**. Semua operasi di atas berhasil pada lingkungan Termux/Android yang diuji dengan GLIBC 2.44 melalui loader terisolasi. Hasil ini hanya mencakup skenario dan pemeriksaan yang tercantum; tidak membuktikan seluruh perilaku directory stream, permission, timestamp, sinkronisasi, descriptor, atau standard I/O POSIX pada semua filesystem dan kernel.
