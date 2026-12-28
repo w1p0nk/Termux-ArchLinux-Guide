@@ -548,3 +548,27 @@ TEST_EXIT=0
 ```
 
 Hasil: **PASS 30/30, 0 FAIL, tanpa SKIP**. Ini memverifikasi skenario TCP dan UDP lokal yang tercantum pada lingkungan Termux/Android dengan GLIBC 2.44 melalui loader terisolasi. Pengujian ini tidak membuktikan seluruh API socket, protokol jaringan, komunikasi melalui jaringan eksternal, atau kompatibilitas semua kernel dan konfigurasi jaringan.
+
+
+## 22. Unix domain sockets, socketpair, non-blocking, dan message I/O — batch 39
+
+Program `glibc_unix_batch30` (sumber: `glibc_unix_batch30.c`) menjalankan 39 pemeriksaan yang dikelompokkan menjadi empat bagian:
+
+1. Unix stream `socketpair(AF_UNIX, SOCK_STREAM)`: komunikasi dua arah, `getsockopt(SO_TYPE)`, `shutdown()`, EOF, dan penutupan kedua descriptor.
+2. Unix datagram `socketpair(AF_UNIX, SOCK_DGRAM)`: pengiriman/penerimaan datagram dan penutupan descriptor.
+3. Unix pathname stream socket: `socket()`, `bind()`, `listen()`, `connect()`, `accept()`, komunikasi data, `poll()`, penutupan, dan penghapusan pathname socket.
+4. Non-blocking dan message I/O: `fcntl(F_GETFL/F_SETFL)`, `O_NONBLOCK`, verifikasi `EAGAIN/EWOULDBLOCK`, `poll()`, serta `sendmsg()`/`recvmsg()` dengan dua `iovec`.
+
+Eksekusi awal menjalankan 39 pemeriksaan dan semuanya PASS, tetapi program masih mengharapkan total 30 sehingga keluar dengan kode 3 pada pemeriksaan penghitung. Target penghitung kemudian dikoreksi menjadi 39 dan program dikompilasi serta dijalankan ulang.
+
+Output runtime final:
+
+```text
+BATCH39_TOTAL=39
+BATCH39_FAILURES=0
+BATCH39_SKIPPED=0
+GLIBC_UNIX_BATCH39_PASSED
+TEST_EXIT=0
+```
+
+Hasil: **PASS 39/39, 0 FAIL, tanpa SKIP**. Ini membuktikan skenario Unix domain socket, socketpair, non-blocking, dan message I/O yang tercantum pada lingkungan Termux/Android dengan GLIBC 2.44 melalui loader terisolasi. Tidak membuktikan seluruh API socket, seluruh perilaku kernel, atau kompatibilitas semua konfigurasi Android.
