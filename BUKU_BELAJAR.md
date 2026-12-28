@@ -520,3 +520,15 @@ Investigasi asynchronous DNS cancellation tetap **TERBUKA**. Rincian prosedur da
 - Hasil identik pada kedua versi tidak membuktikan regresi GLIBC 2.44. Pending selama 30 detik bukan bukti hang permanen; exit 2 adalah hasil diagnostik, bukan crash.
 
 Rincian prosedur, sumber kode, output, dan batas kesimpulan ada di `09-GLIBC-2.44-TESTING.md`.
+
+
+### Tambahan investigasi asynchronous DNS — stress test 2.560 request (28 Desember 2026)
+
+- Stress test massal: 20 putaran × 128 permintaan async DNS loopback numerik (2.560 request), immediate-cancel, polling status hingga 2 detik per putaran, lalu 20 request kontrol.
+- Arch GLIBC 2.43: `CANCELED=1504`, `NOTCANCELED=374`, `ALLDONE=682`, `ACTIVE_PENDING=1504`, submit gagal 0; kontrol 20/20 berhasil; exit diagnostik 2.
+- GLIBC 2.44: `CANCELED=1233`, `NOTCANCELED=327`, `ALLDONE=1000`, `ACTIVE_PENDING=1233`, submit gagal 0; kontrol 20/20 berhasil; exit diagnostik 2.
+- Semua request yang mendapat `EAI_CANCELED` tetap dilaporkan `EAI_INPROGRESS` selama polling. `ACTIVE_PENDING` adalah label status API pada program, bukan bukti bahwa semua request masih aktif diproses worker.
+- Perbedaan hitungan kedua versi tidak membuktikan regresi/perbaikan karena timing asynchronous berbeda. Exit 2 adalah hasil diagnostik pending, bukan crash. Semua request kontrol selesai normal.
+- Kesimpulan: gejala cancellation terkonfirmasi pada stress test kedua runtime; resolver tetap menerima dan menyelesaikan request kontrol. Belum ada pengukuran pool/memori langsung, belum terbukti hang permanen atau kebocoran heap. Investigasi tetap **TERBUKA**.
+
+Rincian hasil dan batas interpretasi ada di `09-GLIBC-2.44-TESTING.md`.
