@@ -668,3 +668,23 @@ TEST_EXIT=0
 Status: **PASS 30/30, 0 FAIL, tanpa SKIP**.
 
 Batas hasil: pengujian locale memakai locale `C` dan konversi UTF-8. Ini tidak membuktikan bahwa data locale `id_ID.UTF-8` atau `zh_CN.UTF-8` tersedia, dan tidak mencakup seluruh locale, charset, atau konversi iconv.
+
+## POSIX Regular Expression dan Pattern Matching — batch 37
+
+Program uji `glibc_regex30.c` (nama file dipertahankan dari pembuatan awal) menjalankan 37 pemeriksaan pada dua kelompok API:
+
+1. POSIX regex (27 pemeriksaan): `regcomp`/`regexec` untuk pola dasar, no-match, anchor, grup dan capture, alternasi, repetisi, case-insensitive, `REG_NOSUB`, `REG_NEWLINE`, pola tidak valid dan `regerror`, pola kosong, character class, serta escaped dot.
+2. `fnmatch` (10 pemeriksaan): wildcard `*` dan `?`, character class dan negated class, `FNM_PATHNAME`, `FNM_PERIOD`, `FNM_NOESCAPE`, serta pencocokan case-sensitive.
+
+Percobaan pertama menghasilkan 36 PASS dan 1 FAIL, dengan 37 pemeriksaan aktual. Pemeriksaan pola tidak valid terlalu spesifik karena mensyaratkan `REG_BADPAT`; pola `"("` dapat menghasilkan kode kesalahan regex yang lebih spesifik. Kondisi diperbaiki menjadi memeriksa `regcomp()` mengembalikan kode bukan nol. Target penghitung disesuaikan dari 30 menjadi 37 agar sesuai jumlah pemeriksaan yang benar-benar ada.
+
+Output eksekusi ulang yang teramati:
+
+```text
+BATCH37_TOTAL=37
+BATCH37_FAILURES=0
+GLIBC_REGEX37_PASSED
+TEST_EXIT=0
+```
+
+Status: **PASS 37/37** untuk pemeriksaan API dan skenario di atas pada GLIBC 2.44 terisolasi di Termux ARM64. Hasil ini tidak membuktikan seluruh sintaks regex, seluruh locale/collation, atau semua kemungkinan flag dan perilaku pattern matching.
