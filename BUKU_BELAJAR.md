@@ -259,3 +259,12 @@ Salin pesan ini:
 - Timeout pada tes gabungan robust + process-shared tidak digunakan sebagai hasil process-shared. Tes process-shared terpisah kemudian lulus.
 
 Rincian program, output, dan batas kesimpulan ada di `09-GLIBC-2.44-TESTING.md`.
+
+
+### Tambahan hasil pthread — 28 Desember 2026 (rwlock dan barrier)
+
+- pthread read-write lock: **PASS**. Empat thread; satu thread melakukan 10.000 penulisan memakai `pthread_rwlock_wrlock()`, tiga thread membaca memakai `pthread_rwlock_rdlock()`. Nilai akhir 10.000.
+- pthread barrier: **PASS**. Keempat thread berhasil melewati `pthread_barrier_wait()`.
+- Penanda akhir: `GLIBC_PTHREAD_RWLOCK_BARRIER_PASSED`, `TEST_EXIT=0`.
+
+Hasil ini terbatas pada skenario empat thread tersebut. Rincian program dan output ada di `09-GLIBC-2.44-TESTING.md`.
