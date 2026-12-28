@@ -249,3 +249,13 @@ Salin pesan ini:
 5. Tandai detail yang belum diverifikasi.
 6. Jangan masukkan password, token, private key, atau keystore.
 7. Periksa ulang file GitHub setelah update.
+
+
+### Tambahan hasil pthread — 28 Desember 2026
+
+- Process-shared mutex: **PASS**. Mutex `PTHREAD_PROCESS_SHARED` pada anonymous shared memory digunakan dua proses setelah `fork()`; masing-masing melakukan 10.000 increment. Counter akhir 20.000, `GLIBC_PROCESS_SHARED_MUTEX_PASSED`, exit 0.
+- Robust mutex: **BLOCKED / belum berfungsi pada jalur eksekusi yang diuji**. Thread pemilik keluar setelah mengunci robust mutex, tetapi `pthread_mutex_timedlock()` menghasilkan timeout, bukan `EOWNERDEAD`.
+- Pemeriksaan syscall `get_robust_list()` dan `set_robust_list()` masing-masing mengembalikan `ENOSYS` (errno 38). Kernel yang dilaporkan adalah Android Linux 4.19.191. Data ini belum membedakan pembatasan kernel/configuration dari lapisan pembatasan syscall; jangan menyimpulkan seluruh kernel Android tidak mendukung robust futex.
+- Timeout pada tes gabungan robust + process-shared tidak digunakan sebagai hasil process-shared. Tes process-shared terpisah kemudian lulus.
+
+Rincian program, output, dan batas kesimpulan ada di `09-GLIBC-2.44-TESTING.md`.
