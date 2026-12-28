@@ -836,3 +836,40 @@ Hasil yang teramati:
 - Exit 2 adalah kode diagnostik program karena masih ada request pending; bukan bukti crash GLIBC atau hang permanen.
 
 **Kesimpulan:** asynchronous DNS cancellation masih **INVESTIGASI TERBUKA**. Gejala pending teramati pada kedua runtime dan tidak bergantung pada `gai_suspend()`; akar penyebab dan apakah request akhirnya selesai setelah masa observasi belum diketahui.
+
+
+### Tambahan investigasi asynchronous DNS — status setelah EAI_CANCELED (28 Desember 2026)
+
+Program `glibc_async_dns_cancel101` mengirim 10 permintaan asynchronous ke alamat loopback numerik, langsung memanggil `gai_cancel()`, lalu memeriksa `gai_error()` dan `gaicb.__return` pada 100 ms, 1 detik, 5 detik, dan 30 detik.
+
+Hasil Arch GLIBC 2.43:
+```text
+INITIAL: 2 request CANCEL=-101, keduanya API/INTERNAL=-100
+AFTER 100 MS sampai 30000 MS: kedua request tetap API/INTERNAL=-100
+FINAL: COMPLETED=8 CANCELED=0 PENDING=2
+ARCH_EXIT=2
+```
+
+Hasil GLIBC 2.44:
+```text
+INITIAL: 2 request CANCEL=-101, keduanya API/INTERNAL=-100
+AFTER 100 MS sampai 30000 MS: kedua request tetap API/INTERNAL=-100
+FINAL: COMPLETED=8 CANCELED=0 PENDING=2
+GLIBC244_EXIT=2
+```
+
+Pemeriksaan kode sumber GLIBC 2.44:
+- `gai_cancel()` memanggil `__gai_remove_request()`; bila hasilnya 0, ia mengembalikan `EAI_CANCELED`.
+- `__gai_remove_request()` menghapus node request dari antrean jika belum berjalan, tetapi kode fungsi tersebut tidak menulis `gaicbp->__return = EAI_CANCELED`.
+- `__gai_enqueue_request()` sebelumnya telah menginisialisasi `gaicbp->__return = EAI_INPROGRESS`.
+- Ini konsisten dengan pengamatan bahwa request yang terhapus dari antrean tetap memiliki status internal `EAI_INPROGRESS`.
+
+Manual API menyatakan bahwa pembatalan yang berhasil seharusnya membuat `gai_error()` melaporkan `EAI_CANCELED`. Dengan demikian, implementasi yang diperiksa memperlihatkan ketidaksesuaian antara nilai balik `gai_cancel()` dan status request yang dilaporkan. Sumber kode yang diperiksa: `resolv/gai_cancel.c` dan `resolv/gai_misc.c` GLIBC 2.44; hasil runtime juga sama pada Arch GLIBC 2.43.
+
+Catatan batas:
+- Dua request yang pending pada tiap runtime tetap pending selama 30 detik pengamatan; ini bukan bukti hang permanen.
+- Hasil identik pada dua versi tidak menunjukkan regresi khusus GLIBC 2.44.
+- Exit 2 adalah status diagnostik karena ada request pending, bukan crash.
+- Jangan menandai cancellation sebagai PASS hanya berdasarkan `gai_cancel() == EAI_CANCELED`; periksa pula `gai_error()`.
+
+**Status: temuan implementasi/status asynchronous cancellation terkonfirmasi pada skenario uji; penyebab yang lebih luas dan dampak pada resolver lain belum diuji.**
