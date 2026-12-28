@@ -793,3 +793,26 @@ GLIBC244_EXIT=0
 Semua 40 pemanggilan `gai_cancel()` mengembalikan `-103` (`EAI_ALLDONE`) dan semua `gai_error()` berakhir dengan 0. Artinya, setiap permintaan sudah selesai ketika cancel diperiksa; tidak ada permintaan yang benar-benar dibatalkan pada batch ini.
 
 **Status: PASS 20/20 per kelompok pada kedua runtime.** Hasil ini menunjukkan batch permintaan numerik loopback selesai normal, tetapi tidak mereproduksi kondisi pending pada uji immediate-cancel satu permintaan. Investigasi kasus sporadis `EAI_INPROGRESS` tetap terbuka; batch ini tidak membuktikan akar masalah atau hang permanen.
+
+
+### Investigasi asynchronous DNS cancellation — uji tunggu 30 detik (28 Desember 2026)
+
+Program `glibc_async_dns_cancel_wait30` mengirim 20 permintaan `getaddrinfo_a(GAI_NOWAIT)` secara berurutan, langsung memanggil `gai_cancel()`, lalu memantau status hingga 30 detik. Program yang sama dijalankan pada Arch GLIBC 2.43 dan GLIBC 2.44 terisolasi.
+
+Hasil Arch GLIBC 2.43:
+```text
+SUMMARY COMPLETED=10 CANCELED=0 PENDING=10 SUSPEND_LAST=-103
+ARCH_EXIT=2
+```
+
+Hasil GLIBC 2.44:
+```text
+SUMMARY COMPLETED=6 CANCELED=0 PENDING=14 SUSPEND_LAST=-103
+GLIBC244_EXIT=2
+```
+
+- Pada kedua runtime, tidak ada request yang berakhir dengan `EAI_CANCELED`; request yang tidak selesai tetap `EAI_INPROGRESS` setelah masa observasi sekitar 30 detik.
+- `gai_suspend()` terakhir mengembalikan `EAI_ALLDONE` (-103), sementara beberapa `gai_error()` tetap `EAI_INPROGRESS` (-100). Karena itu, status tiap request harus diperiksa secara terpisah; hasil `gai_suspend()` saja tidak menandakan semua request selesai.
+- Jumlah pending berbeda (10 pada Arch 2.43 dan 14 pada GLIBC 2.44). Karena operasi asynchronous dan timing berbeda, satu percobaan ini tidak cukup untuk menyimpulkan regresi atau perbedaan kualitas antarversi.
+- Exit 2 adalah kode diagnostik program ketika masih ada request pending; bukan bukti crash GLIBC.
+- Status: **INVESTIGASI TERBUKA**. Pending setidaknya 30 detik telah teramati, tetapi hang permanen dan akar penyebab belum dibuktikan. Perlu eksperimen lanjutan sebelum kesimpulan akhir.
