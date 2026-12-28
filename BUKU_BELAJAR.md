@@ -497,3 +497,15 @@ Program yang sama menjalankan 20 permintaan asynchronous dengan cancel langsung,
 - Kesimpulan: request pending setidaknya 30 detik sudah teramati pada kedua runtime. Hang permanen dan penyebabnya belum diketahui; investigasi tetap **TERBUKA**.
 
 Rincian dan batas kesimpulan dicatat di `09-GLIBC-2.44-TESTING.md`.
+
+
+### Tambahan investigasi asynchronous DNS — polling tanpa gai_suspend (28 Desember 2026)
+
+- Program memantau 20 request setelah immediate-cancel selama maksimal 30 detik dengan polling `gai_error()` setiap 100 ms; tidak menggunakan `gai_suspend()`.
+- Arch GLIBC 2.43: **8 selesai, 0 canceled, 12 pending**, exit diagnostik 2.
+- GLIBC 2.44: **12 selesai, 0 canceled, 8 pending**, exit diagnostik 2.
+- Gejala pending terjadi pada kedua runtime tanpa `gai_suspend()`; karena itu, `gai_suspend()` bukan prasyarat gejala.
+- Perbedaan jumlah pending dari satu percobaan per runtime tidak membuktikan perbedaan kualitas atau regresi versi.
+- Exit 2 berarti program diagnostik menemukan request masih pending, bukan crash GLIBC. Penyebab dan status akhir setelah masa observasi belum diketahui.
+
+Investigasi asynchronous DNS cancellation tetap **TERBUKA**. Rincian prosedur dan batas kesimpulan ada di `09-GLIBC-2.44-TESTING.md`.
