@@ -309,3 +309,21 @@ TEST_EXIT=0
 ```
 
 Status: **PASS** untuk read-write lock dan barrier pada skenario empat thread ini. Hasil ini tidak mencakup seluruh pola konkurensi atau seluruh opsi atribut rwlock/barrier.
+
+
+## 12. pthread spinlock dan pthread_once
+
+Program uji `glibc_pthread_spin_once_test` membuat empat pthread. Setiap thread memanggil `pthread_once()` untuk menjalankan fungsi inisialisasi bersama, lalu melakukan 10.000 increment pada counter bersama dengan perlindungan `pthread_spin_lock()` dan `pthread_spin_unlock()`.
+
+Output runtime yang teramati:
+
+```text
+SPINLOCK_COUNTER=40000
+ONCE_INIT_COUNTER=1
+PTHREAD_SPINLOCK: PASS
+PTHREAD_ONCE: PASS
+GLIBC_PTHREAD_SPIN_ONCE_PASSED
+TEST_EXIT=0
+```
+
+Status: **PASS** untuk spinlock dan inisialisasi satu kali pada skenario empat thread ini. Hasil ini tidak menguji seluruh kondisi contention, fairness, atau seluruh atribut pthread.
