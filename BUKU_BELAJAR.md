@@ -211,6 +211,7 @@ Hasil yang sudah terverifikasi:
 - 4 pthread dengan 400.000 iterasi.
 - `dlopen("libm.so.6")`, `dlsym("cos")`, `dlclose()`; hasil cos(0) = 1.0.
 - Signal `SIGUSR1`, mutex, condition variable, dan sinkronisasi antar-thread.
+- TLS (`__thread`) dan isolasi `errno` pada empat pthread; `GLIBC_TLS_TEST_PASSED`, exit 0.
 - IPC multiproses 160.000/160.000 transaksi dalam uji gabungan tekanan 256 MiB, 512 MiB, dan 1 GiB.
 - Uji 128 MiB selama 30 menit selesai; 1,5 GiB dihentikan watchdog dan berstatus ABORTED, bukan PASS.
 
