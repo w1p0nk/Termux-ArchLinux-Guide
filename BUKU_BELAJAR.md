@@ -473,3 +473,14 @@ Catatan asynchronous DNS sebelumnya terlalu menyederhanakan hasil pembatalan. In
 ### Koreksi status keseluruhan pengujian GLIBC
 
 Pernyataan terdahulu bahwa tahap pengujian telah selesai tidak lagi berlaku. Pengujian masih berlangsung; hasil PASS yang sudah diverifikasi tetap dicatat per skenario, sementara kasus yang belum tuntas tidak boleh dianggap selesai. Kasus asynchronous DNS cancellation dan `glibc_execve_parent` masih perlu ditindaklanjuti. Jangan mengubah status SKIP, BLOCKED, ABORTED, TIMEOUT, atau pending menjadi PASS.
+
+
+### Tambahan hasil asynchronous DNS — batch cancel 40 (28 Desember 2026)
+
+- Batch 20 permintaan tanpa jeda dan batch 20 permintaan dengan jeda 1 ms: **PASS 20/20 pada masing-masing kelompok**, baik Arch GLIBC 2.43 maupun GLIBC 2.44.
+- Semua `gai_cancel()` mengembalikan `EAI_ALLDONE` (-103), semua status akhir `gai_error()` = 0, dan seluruh hasil alamat tersedia.
+- Exit code kedua runtime: 0.
+- Makna hasil: permintaan sudah selesai saat cancel dipanggil; ini bukan keberhasilan membatalkan 40 permintaan.
+- Hasil ini tidak mereproduksi pending sporadis pada uji immediate-cancel satu permintaan. Investigasi asynchronous DNS cancellation tetap **TERBUKA**; penyebab belum diketahui.
+
+Rincian ada di `09-GLIBC-2.44-TESTING.md`.
