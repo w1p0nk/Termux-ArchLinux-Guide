@@ -1,6 +1,6 @@
 # Panduan Termux + Arch Linux ARM64 + Termux:X11
 
-Dokumentasi pembelajaran dan konfigurasi lingkungan Linux di Android. Ruang lingkup repositori ini hanya Termux, Arch Linux ARM64, Termux:X11, XFCE, Neovim, dan Git.
+Dokumentasi pembelajaran dan konfigurasi lingkungan Linux di Android. Ruang lingkup repositori ini hanya Termux, Arch Linux ARM64, Termux:X11, XFCE, Neovim, Git, dan eksperimen userspace Linux terisolasi di Termux.
 
 ## Mulai dari sini
 
@@ -16,6 +16,7 @@ Buka **[BUKU_BELAJAR.md](BUKU_BELAJAR.md)**. Dokumen tersebut berisi peta materi
 6. [Neovim untuk coding](07-NEOVIM.md)
 7. [Git dari dasar sampai merge conflict](08-GIT.md)
 8. [Troubleshooting](05-TROUBLESHOOTING.md)
+9. [Pengujian GLIBC 2.44 di Termux ARM64](09-GLIBC-2.44-TESTING.md)
 
 ## Lingkungan yang sudah terkonfirmasi
 
@@ -27,6 +28,7 @@ Buka **[BUKU_BELAJAR.md](BUKU_BELAJAR.md)**. Dokumen tersebut berisi peta materi
 - Kali Dark, Flat-Remix-Blue-Dark, wallpaper bergaya Kali.
 - Terminal Dracula dan MesloLGS Nerd Font Mono ukuran 11.
 - Neovim 0.13.0-1, Python LSP, Pyflakes, Black, Gitsigns, LazyGit.
+- GLIBC 2.44 berhasil menjalankan kumpulan program uji terisolasi di Termux; cakupan dan batas kesimpulan dijelaskan di dokumen pengujian.
 
 ## Standar isi dokumentasi
 
