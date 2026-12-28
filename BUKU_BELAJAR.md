@@ -213,6 +213,7 @@ Hasil yang sudah terverifikasi:
 - Signal `SIGUSR1`, mutex, condition variable, dan sinkronisasi antar-thread.
 - TLS (`__thread`) dan isolasi `errno` pada empat pthread; `GLIBC_TLS_TEST_PASSED`, exit 0.
 - Custom pthread stack 1 MiB dan thread cancellation (`pthread_cancel`/`pthread_join`); PASS dengan `libgcc_s.so.1` dari rootfs Arch ditambahkan melalui `LD_LIBRARY_PATH`, tanpa menyalin library ke direktori GLIBC uji; `GLIBC_PTHREAD_ADVANCED_TEST_PASSED`, exit 0. Percobaan tanpa unwinder tersedia berhenti dengan pesan `libgcc_s.so.1 must be installed`; itu dicatat sebagai kendala konfigurasi, bukan kegagalan GLIBC.
+- `pthread_kill()` mengirim `SIGUSR1` ke thread tertentu dan `pthread_cleanup_push()` menjalankan cleanup handler saat thread dibatalkan; PASS, `GLIBC_PTHREAD_SIGNAL_CLEANUP_PASSED`, exit 0. Runtime memakai `libgcc_s.so.1` dari rootfs Arch melalui `LD_LIBRARY_PATH`.
 - IPC multiproses 160.000/160.000 transaksi dalam uji gabungan tekanan 256 MiB, 512 MiB, dan 1 GiB.
 - Uji 128 MiB selama 30 menit selesai; 1,5 GiB dihentikan watchdog dan berstatus ABORTED, bukan PASS.
 
