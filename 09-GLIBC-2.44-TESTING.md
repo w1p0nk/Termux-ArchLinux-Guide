@@ -348,3 +348,21 @@ TEST_EXIT=0
 ```
 
 Status: **PASS** untuk penerimaan dan penggunaan kedua atribut pada operasi dasar lock/unlock. Tes ini tidak mengukur fairness atau membuktikan kebijakan prioritas saat pembaca dan penulis saling bersaing secara bersamaan.
+
+
+## 14. pthread Thread-Specific Data (TSD)
+
+Program uji `glibc_pthread_tsd` memeriksa Thread-Specific Data dengan empat pthread. Program membuat satu key menggunakan `pthread_key_create()` dan destructor. Setiap worker mengalokasikan integer, menyimpan pointer melalui `pthread_setspecific()`, lalu mengambil dan memverifikasi nilainya dengan `pthread_getspecific()`. Saat setiap thread berakhir secara normal, destructor menambah counter bersama dengan perlindungan mutex dan membebaskan alokasi.
+
+Output runtime yang teramati:
+
+```text
+PTHREAD_KEY_CREATE: PASS
+PTHREAD_SETSPECIFIC: PASS
+PTHREAD_GETSPECIFIC: PASS
+PTHREAD_KEY_DESTRUCTOR: PASS
+GLIBC_PTHREAD_TSD_PASSED
+TEST_EXIT=0
+```
+
+Status: **PASS** untuk pembuatan key, penyimpanan/pengambilan data khusus thread, dan pemanggilan destructor pada skenario empat thread yang berakhir normal. Hasil ini tidak menguji seluruh kondisi destructor, iterasi destructor berulang, atau seluruh pola konkurensi TSD.
