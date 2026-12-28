@@ -502,3 +502,27 @@ TEST_EXIT=0
 ```
 
 Hasil: **PASS 30/30, 0 FAIL, tanpa SKIP**. Semua operasi di atas berhasil pada lingkungan Termux/Android yang diuji dengan GLIBC 2.44 melalui loader terisolasi. Hasil ini hanya mencakup skenario dan pemeriksaan yang tercantum; tidak membuktikan seluruh perilaku directory stream, permission, timestamp, sinkronisasi, descriptor, atau standard I/O POSIX pada semua filesystem dan kernel.
+
+
+## 20. Filesystem AT APIs, informasi filesystem, dan alokasi — batch 30
+
+Program `glibc_fs_at30` menjalankan 30 pemeriksaan dalam empat kelompok:
+
+1. Informasi filesystem: `statvfs()`, pemeriksaan ukuran blok dan kapasitas, serta `fstatvfs()` pada descriptor direktori.
+2. Alokasi file: `fallocate()` dan pemeriksaan ukuran file; `posix_fallocate()` dan pemeriksaan ukuran file setelah alokasi.
+3. Directory-relative APIs: `mkdirat()`, `openat()`, penulisan file, `faccessat()`, `fstatat()`, `renameat()`, `symlinkat()`, `readlinkat()`, serta `unlinkat()` untuk symlink, file, dan direktori.
+4. Directory stream APIs: pembukaan direktori relatif dengan `openat()`, `fdopendir()`, `dirfd()`, pencarian entri dengan `readdir()`, `closedir()`, dan penghapusan file di subdirektori.
+
+Pada eksekusi pertama, 29 pemeriksaan lulus dan pemeriksaan `readlinkat()` salah dinyatakan gagal karena program membandingkan panjang target symlink dengan 10, padahal string `renamed.txt` panjangnya 11 karakter. Kondisi pemeriksaan diperbaiki menjadi 11, kemudian program dikompilasi dan dijalankan ulang.
+
+Output runtime final setelah perbaikan:
+
+```text
+BATCH30_TOTAL=30
+BATCH30_FAILURES=0
+BATCH30_SKIPPED=0
+GLIBC_FS_AT30_PASSED
+TEST_EXIT=0
+```
+
+Hasil: **PASS 30/30, 0 FAIL, tanpa SKIP**. Seluruh API dan skenario yang tercantum berhasil pada lingkungan Termux/Android yang diuji dengan GLIBC 2.44 melalui loader terisolasi. Hasil ini tidak membuktikan seluruh perilaku POSIX atau kompatibilitas semua filesystem dan kernel.
