@@ -430,3 +430,26 @@ TEST_EXIT=0
 Seluruh 50 pemeriksaan bernomor `TEST_01` sampai `TEST_50` menunjukkan PASS.
 
 Status: **PASS 50/50** untuk API dan operasi dasar yang benar-benar diperiksa dalam program ini. Ini bukan 50 skenario kompatibilitas independen dan tidak membuktikan seluruh perilaku pthread. Khususnya, pembacaan atribut scheduling dan pengaturan policy `SCHED_OTHER` tidak menguji fairness, prioritas real-time, atau perilaku scheduler saat contention. Condition variable hanya diuji untuk timeout yang diharapkan, bukan untuk membuktikan wake-up signal/broadcast pada waiter aktif.
+
+
+## 17. Batch 20 pengujian POSIX semaphore
+
+Program `glibc_sem_batch20` menjalankan 20 pemeriksaan dalam empat kelompok:
+
+1. Semaphore dasar: `sem_init()`, `sem_post()`, `sem_trywait()`, kondisi `EAGAIN`, dan `sem_destroy()`.
+2. Semaphore bertimer: `sem_timedwait()` dengan `CLOCK_REALTIME` dan `sem_clockwait()` dengan `CLOCK_MONOTONIC`; kedua tes memverifikasi timeout `ETIMEDOUT`.
+3. Sinkronisasi multithread: empat pthread melakukan total 4.000 `sem_post()`; thread utama mengambil 4.000 token melalui `sem_wait()`.
+4. Semaphore antarproses: `sem_t` ditempatkan pada anonymous shared mapping (`MAP_SHARED`), diinisialisasi dengan `pshared=1`, lalu digunakan oleh proses anak dan induk setelah `fork()`.
+
+Output runtime final yang terlihat:
+
+```text
+BATCH20_TOTAL=20
+BATCH20_FAILURES=0
+GLIBC_SEM_BATCH20_PASSED
+TEST_EXIT=0
+```
+
+Seluruh 20 pemeriksaan dihitung PASS oleh program. Pada salinan output terminal yang diterima, baris `TEST_16 fork_child: PASS` tampak tercetak dua kali; penghitung internal tetap melaporkan total 20 dan nol kegagalan. Duplikasi tampilan tersebut dicatat sebagai anomali transkrip, bukan sebagai tes ke-21.
+
+Status: **PASS 20/20** untuk operasi semaphore yang diuji pada skenario ini. Hasil ini tidak membuktikan seluruh perilaku POSIX semaphore, seluruh pola contention, atau stabilitas jangka panjang. Pengujian process-shared hanya mencakup satu child dan satu token yang diposting.
