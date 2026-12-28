@@ -325,3 +325,12 @@ Rincian kelompok, prosedur, output, dan batas pengujian ada di `09-GLIBC-2.44-TE
 - Batas hasil: hanya skenario API dan jumlah operasi yang tercatat; belum membuktikan seluruh pola semaphore atau stabilitas jangka panjang.
 
 Rincian program, output, dan batas pengujian ada di `09-GLIBC-2.44-TESTING.md`.
+
+### Tambahan hasil GLIBC — 28 Desember 2026 (filesystem batch 30)
+
+- **28 PASS, 2 SKIP, 0 FAIL** dari total 30 pemeriksaan; output: `BATCH30_TOTAL=30`, `BATCH30_FAILURES=0`, `BATCH30_SKIPPED=2`, `GLIBC_FS_BATCH30_PASSED_WITH_SKIPS`, `TEST_EXIT=0`.
+- File I/O, metadata, direktori/rename, symbolic link/readlink, `fcntl`, `flock`, `pread`, `pwrite`, dan cleanup berhasil.
+- Hard link dan pemeriksaan inode di-SKIP karena `link()` mengembalikan `EACCES (Permission denied)` pada filesystem Termux/Android yang diuji. Ini pembatasan izin lingkungan, bukan bukti bug GLIBC; hard link tidak dinyatakan lulus.
+- Batas hasil: pengujian ini hanya mencakup API dan skenario yang disebutkan, bukan seluruh perilaku filesystem POSIX atau seluruh filesystem Android.
+
+Rincian prosedur, output, dan batas pengujian ada di `09-GLIBC-2.44-TESTING.md`.
