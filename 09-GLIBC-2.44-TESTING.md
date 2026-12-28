@@ -453,3 +453,29 @@ TEST_EXIT=0
 Seluruh 20 pemeriksaan dihitung PASS oleh program. Pada salinan output terminal yang diterima, baris `TEST_16 fork_child: PASS` tampak tercetak dua kali; penghitung internal tetap melaporkan total 20 dan nol kegagalan. Duplikasi tampilan tersebut dicatat sebagai anomali transkrip, bukan sebagai tes ke-21.
 
 Status: **PASS 20/20** untuk operasi semaphore yang diuji pada skenario ini. Hasil ini tidak membuktikan seluruh perilaku POSIX semaphore, seluruh pola contention, atau stabilitas jangka panjang. Pengujian process-shared hanya mencakup satu child dan satu token yang diposting.
+
+## 18. Batch 30 pengujian filesystem dan file I/O
+
+Program `glibc_fs_batch30` menjalankan 30 pemeriksaan dalam tujuh kelompok:
+
+1. File I/O dasar: `open()`, `write()`, `lseek()`, `read()`, dan `close()`.
+2. Metadata: `stat()`, pemeriksaan tipe dan ukuran file, `open()`, `fstat()`, dan `access()`.
+3. Direktori dan rename: `mkdir()`, pembuatan subdirektori, `rename()`, akses file hasil rename, dan `rmdir()`.
+4. Link: hard link, kesamaan device/inode, symbolic link, dan `readlink()`.
+5. File control dan lock: `fcntl()` untuk descriptor/status flags serta `flock()` untuk exclusive lock dan unlock.
+6. Positional I/O: `pwrite()` dan `pread()`.
+7. Cleanup: penghapusan link yang berhasil dibuat, file, dan direktori uji.
+
+Output runtime final:
+
+```text
+BATCH30_TOTAL=30
+BATCH30_FAILURES=0
+BATCH30_SKIPPED=2
+GLIBC_FS_BATCH30_PASSED_WITH_SKIPS
+TEST_EXIT=0
+```
+
+Hasil: **28 PASS, 2 SKIP, 0 FAIL**. Hard link tidak dapat dibuat karena `link()` mengembalikan `EACCES (Permission denied)` pada lingkungan filesystem Termux/Android yang diuji. Karena hard link tidak terbentuk, pemeriksaan kesamaan inode dinyatakan tidak berlaku dan di-SKIP. Ini adalah pembatasan izin lingkungan pada pengujian ini, bukan bukti bug GLIBC dan bukan hasil PASS untuk fitur hard link. Symbolic link dan `readlink()` berhasil. Seluruh pemeriksaan lain, termasuk cleanup, PASS.
+
+Status: **PASS WITH SKIPS** untuk 30 pemeriksaan terhitung; dua pemeriksaan hard link tidak dijalankan karena pembatasan izin. Hasil ini tidak membuktikan seluruh perilaku filesystem POSIX atau kompatibilitas semua filesystem Android.
