@@ -176,3 +176,44 @@ TEST_EXIT=0
 ```
 
 Status: **PASS** untuk TLS dan isolasi `errno` pada skenario empat thread ini. Ini tidak menguji seluruh variasi TLS atau seluruh kondisi konkurensi.
+
+
+## 8. Custom pthread stack dan thread cancellation
+
+Program uji `glibc_pthread_advanced_test` membuat satu thread dengan ukuran stack khusus 1 MiB, meminta pembatalan menggunakan `pthread_cancel()`, lalu menunggu hasilnya dengan `pthread_join()` dan memeriksa `PTHREAD_CANCELED`.
+
+Pada percobaan awal, runtime berhenti dengan pesan:
+
+```text
+libgcc_s.so.1 must be installed for pthread_cancel to work
+Aborted
+TEST_EXIT=134
+```
+
+Pemeriksaan menemukan `libgcc_s.so.1` pada rootfs Arch PRoot-Distro, bukan di direktori GLIBC uji atau direktori library Termux. ELF library tersebut teridentifikasi sebagai ELF64 AArch64, SONAME `libgcc_s.so.1`, dengan dependensi `libc.so.6`; versi simbol GLIBC yang terlihat mencakup GLIBC_2.35.
+
+Tanpa menyalin atau mengubah library GLIBC, pengujian diulang dengan direktori library Arch ditambahkan ke jalur pencarian runtime:
+
+```sh
+G="$HOME/glibc-test/data/data/com.termux/files/usr/glibc"
+A="$PREFIX/var/lib/proot-distro/containers/archlinux/rootfs/usr/lib"
+
+timeout 10s env -u LD_PRELOAD \\
+  LD_LIBRARY_PATH="$G/lib:$A" \\
+  "$G/lib/ld-linux-aarch64.so.1" \\
+  --library-path "$G/lib:$A" \\
+  "$HOME/glibc_pthread_advanced_test"
+
+echo "TEST_EXIT=$?"
+```
+
+Output runtime yang teramati:
+
+```text
+CUSTOM_THREAD_STACK: PASS
+THREAD_CANCELLATION: PASS
+GLIBC_PTHREAD_ADVANCED_TEST_PASSED
+TEST_EXIT=0
+```
+
+Status: **PASS** untuk custom thread stack 1 MiB dan thread cancellation pada konfigurasi tersebut. `libgcc_s.so.1` dari rootfs Arch berhasil digunakan melalui jalur library runtime; file tidak disalin ke direktori GLIBC uji. Keberhasilan ini bergantung pada tersedianya library tersebut di jalur pencarian runtime. Ini bukan bukti kompatibilitas semua versi `libgcc_s` atau semua skenario pthread.
