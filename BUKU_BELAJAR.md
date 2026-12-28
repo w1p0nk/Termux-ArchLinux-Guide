@@ -305,3 +305,13 @@ Hasil terbatas pada skenario empat thread ini. Rincian program, output, dan bata
 - Batas hasil: pemeriksaan scheduling hanya membaca atribut, bukan mengukur perilaku scheduler; try-lock tidak mengukur fairness atau contention. Hasil terbatas pada operasi dasar dalam skenario uji ini.
 
 Rincian prosedur, output, dan batas pengujian ada di `09-GLIBC-2.44-TESTING.md`.
+
+
+### Tambahan hasil pthread — 28 Desember 2026 (batch 50)
+
+- **PASS 50/50** dalam satu program dan satu eksekusi, dibagi ke tujuh kelompok: identitas/atribut thread; mutex rekursif; condition variable timed wait; read-write lock; Thread-Specific Data; siklus hidup thread; serta atribut scheduling.
+- Output final: `BATCH50_TOTAL=50`, `BATCH50_FAILURES=0`, `GLIBC_PTHREAD_BATCH50_PASSED`, `TEST_EXIT=0`.
+- Percobaan pertama menemukan 56 pemeriksaan, semuanya PASS, tetapi penghitung tidak sesuai target 50. Program disesuaikan, dikompilasi ulang, lalu pengujian ulang tepat 50 pemeriksaan berhasil.
+- Batas hasil: pengujian ini memeriksa API dan operasi dasar yang tercantum, bukan seluruh perilaku pthread. Atribut scheduling tidak membuktikan fairness atau perilaku scheduler saat contention. Condition variable diuji untuk timeout yang diharapkan; signal/broadcast tanpa waiter aktif tidak dipakai sebagai bukti wake-up waiter.
+
+Rincian kelompok, prosedur, output, dan batas pengujian ada di `09-GLIBC-2.44-TESTING.md`.
