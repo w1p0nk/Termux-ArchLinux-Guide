@@ -327,3 +327,24 @@ TEST_EXIT=0
 ```
 
 Status: **PASS** untuk spinlock dan inisialisasi satu kali pada skenario empat thread ini. Hasil ini tidak menguji seluruh kondisi contention, fairness, atau seluruh atribut pthread.
+
+
+## 13. Atribut lanjutan pthread rwlock
+
+Program uji `glibc_pthread_rwlock_attr_test` memeriksa dua jenis atribut non-portabel GNU pada read-write lock:
+
+- `PTHREAD_RWLOCK_PREFER_READER_NP`
+- `PTHREAD_RWLOCK_PREFER_WRITER_NONRECURSIVE_NP`
+
+Untuk setiap mode, program menginisialisasi atribut, memasang jenis atribut, membaca kembali jenisnya untuk verifikasi, membuat rwlock dengan atribut tersebut, lalu mencoba write-lock/unlock dan read-lock/unlock.
+
+Output runtime yang teramati:
+
+```text
+RWLOCK_PREFER_READER: PASS
+RWLOCK_PREFER_WRITER_NONRECURSIVE: PASS
+GLIBC_RWLOCK_ATTR_TEST_PASSED
+TEST_EXIT=0
+```
+
+Status: **PASS** untuk penerimaan dan penggunaan kedua atribut pada operasi dasar lock/unlock. Tes ini tidak mengukur fairness atau membuktikan kebijakan prioritas saat pembaca dan penulis saling bersaing secara bersamaan.
