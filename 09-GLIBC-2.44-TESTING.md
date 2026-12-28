@@ -620,3 +620,27 @@ TEST_EXIT=0
 ```
 
 Hasil: **PASS 30/30, 0 FAIL**. Tidak ada SKIP pada eksekusi final. Pengujian memakai alamat loopback numerik; hasil ini tidak membuktikan DNS eksternal, resolver jaringan, atau seluruh perilaku asynchronous resolver pada semua kondisi konkurensi/kernel.
+
+
+## 25. POSIX Time dan Clock API — batch 30
+
+Program `glibc_time_clock30.c` menjalankan 30 pemeriksaan dalam lima kelompok:
+
+1. System clock: `clock_gettime()` untuk `CLOCK_REALTIME` dan `CLOCK_MONOTONIC`, monotonic non-decreasing, `clock_getres()`, serta validasi resolusi.
+2. Time of day: `gettimeofday()`, validasi mikrodetik, `time()`, dan konsistensi detik antara keduanya.
+3. Konversi waktu: `gmtime_r()`, `localtime_r()`, `mktime()`, `difftime()`, `strftime()`, dan `strptime()`, termasuk pemeriksaan hasil parse.
+4. Sleep: `nanosleep()` dengan durasi singkat dan nol, `clock_nanosleep()` memakai `CLOCK_MONOTONIC` dan `CLOCK_REALTIME`, serta mode absolut `TIMER_ABSTIME`.
+5. Fungsi tambahan: `clock()`, `timegm()`, `asctime_r()`, `ctime_r()`, serta fungsi non-reentrant `gmtime()` dan `localtime()`.
+
+Eksekusi pertama menjalankan 31 pemeriksaan dan semuanya PASS, tetapi target penghitung adalah 30. Dua pemeriksaan fungsi non-reentrant digabung menjadi satu pemeriksaan gabungan; program kemudian dikompilasi dan dijalankan ulang.
+
+Output runtime final:
+
+```text
+BATCH30_TOTAL=30
+BATCH30_FAILURES=0
+GLIBC_TIME_CLOCK30_PASSED
+TEST_EXIT=0
+```
+
+Hasil: **PASS 30/30, 0 FAIL**. Ini memverifikasi fungsi dan skenario waktu yang tercantum pada Termux/Android dengan GLIBC 2.44 melalui loader terisolasi. Pengujian ini tidak membuktikan seluruh perilaku clock kernel, ketepatan waktu real-time, semua zona waktu/DST, atau seluruh kompatibilitas POSIX.
