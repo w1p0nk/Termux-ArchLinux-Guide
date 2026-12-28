@@ -441,3 +441,17 @@ Rincian prosedur, output, dan batas pengujian ada di `09-GLIBC-2.44-TESTING.md`.
 - Batas hasil: ini adalah pemeriksaan tambahan, bukan bukti semua API GLIBC atau seluruh kompatibilitas Linux. Tes yang terhalang syscall/kernel atau batas lingkungan tetap dibedakan dari kegagalan GLIBC.
 
 Rincian program, output, dan batas pengujian ada di `09-GLIBC-2.44-TESTING.md`.
+
+
+## Ringkasan akhir tahap pengujian GLIBC 2.44 — 28 Desember 2026
+
+**Status: SELESAI untuk cakupan pengujian yang tercatat.** Pengujian terpilih mencakup loader/runtime, proses, memori, pthread/sinkronisasi, semaphore, filesystem/I/O, socket, DNS dan resolusi alamat, waktu, locale/encoding, regex, serta pemeriksaan sistem terpadu tambahan. Program sistem terpadu terakhir melaporkan **27 pemeriksaan, 0 kegagalan, exit code 0**.
+
+Pengecualian yang tetap dicatat:
+- **BLOCKED:** robust mutex pada jalur syscall yang diuji mengembalikan `ENOSYS`; bukan bukti kegagalan seluruh GLIBC.
+- **ABORTED:** tekanan memori 1,5 GiB dihentikan watchdog demi keselamatan perangkat; bukan FAIL GLIBC.
+- **SKIP:** hard-link tidak dapat diuji karena `link()` mengembalikan `EACCES`.
+
+Kesimpulan harus dibaca sesuai batasnya: GLIBC 2.44 berhasil menjalankan banyak skenario API terpilih melalui loader terisolasi pada Termux Android ARM64. Android tetap menggunakan Bionic. Ini **bukan** bukti kompatibilitas penuh dengan seluruh Linux ABI atau semua aplikasi Linux. Tidak perlu menambah batch API tanpa sasaran baru; pengujian aplikasi nyata tertentu dapat dilakukan terpisah bila ada target aplikasi yang jelas.
+
+Rincian per kelompok, output, dan keterbatasan tersedia di `09-GLIBC-2.44-TESTING.md`.
