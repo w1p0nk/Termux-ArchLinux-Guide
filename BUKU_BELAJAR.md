@@ -411,3 +411,13 @@ Rincian prosedur, output, dan batas pengujian ada di `09-GLIBC-2.44-TESTING.md`.
 - Batas hasil: hanya skenario waktu yang tercantum pada Termux/Android dengan loader GLIBC 2.44 terisolasi. Tidak membuktikan ketepatan waktu real-time, semua zona waktu/DST, atau seluruh kompatibilitas POSIX.
 
 Rincian prosedur, output, dan batas pengujian ada di `09-GLIBC-2.44-TESTING.md`.
+
+
+### Tambahan hasil GLIBC — 28 Desember 2026 (Locale, i18n, dan character encoding batch 30)
+
+- **PASS 30/30, 0 FAIL, tanpa SKIP**. Output: `BATCH30_TOTAL=30`, `BATCH30_FAILURES=0`, `GLIBC_I18N30_PASSED`, `TEST_EXIT=0`.
+- Kelompok uji: locale dasar; `nl_langinfo`; multibyte/wide character; konversi UTF-8 menggunakan `iconv`; dan fungsi karakter ASCII.
+- Penghitung diperbaiki setelah percobaan awal menghasilkan 31 pemeriksaan, lalu 28; dua pemeriksaan `isupper` dan `islower` ditambahkan. Eksekusi final tepat 30 dan seluruhnya lulus.
+- Batas hasil: locale yang dipakai adalah `C`; UTF-8 diuji melalui konversi iconv. Ketersediaan locale Indonesia `id_ID.UTF-8` dan Mandarin `zh_CN.UTF-8` belum diuji.
+
+Rincian program, output, dan batas pengujian ada di `09-GLIBC-2.44-TESTING.md`.
