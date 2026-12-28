@@ -431,3 +431,13 @@ Rincian program, output, dan batas pengujian ada di `09-GLIBC-2.44-TESTING.md`.
 - Batas hasil: hanya skenario API yang tercantum; bukan bukti seluruh sintaks regex, locale/collation, atau seluruh opsi pattern matching.
 
 Rincian prosedur, output, dan batas pengujian ada di `09-GLIBC-2.44-TESTING.md`.
+
+### Tambahan hasil GLIBC — 28 Desember 2026 (pengujian sistem terpadu final)
+
+- **PASS 27/27, 0 FAIL**. Output: `FINAL_TOTAL=27`, `FINAL_FAILURES=0`, `GLIBC_FINAL_SYSTEM_TEST_PASSED`, `TEST_EXIT=0`.
+- Mencakup identitas sistem/arsitektur, UID/GID, `sysconf`, resource limit file descriptor, pipe, sinyal, file sementara dan I/O, metadata file, fork/wait, serta status keluar proses anak.
+- Catatan: baris `TEST_25 fork: PASS` tampak dua kali pada output yang dikirim, tetapi penghitung akhir menunjukkan 27 pemeriksaan dan nol kegagalan.
+- Inventaris menunjukkan Clang 21.1.8 dan loader GLIBC 2.44 tersedia. Memori tersedia sekitar 1,2 GiB; tes tekanan memori berat tidak diulang.
+- Batas hasil: ini adalah pemeriksaan tambahan, bukan bukti semua API GLIBC atau seluruh kompatibilitas Linux. Tes yang terhalang syscall/kernel atau batas lingkungan tetap dibedakan dari kegagalan GLIBC.
+
+Rincian program, output, dan batas pengujian ada di `09-GLIBC-2.44-TESTING.md`.
