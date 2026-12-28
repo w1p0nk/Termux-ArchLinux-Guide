@@ -343,3 +343,13 @@ Rincian prosedur, output, dan batas pengujian ada di `09-GLIBC-2.44-TESTING.md`.
 - Batas hasil: PASS hanya untuk 30 skenario yang dijalankan pada lingkungan Termux/Android dengan loader GLIBC 2.44 terisolasi, bukan bukti seluruh kompatibilitas POSIX atau semua filesystem.
 
 Rincian prosedur, output, dan batas pengujian ada di `09-GLIBC-2.44-TESTING.md`.
+
+
+### Tambahan hasil GLIBC — 28 Desember 2026 (filesystem AT APIs batch 30)
+
+- **PASS 30/30, 0 FAIL, tanpa SKIP**. Output final: `BATCH30_TOTAL=30`, `BATCH30_FAILURES=0`, `BATCH30_SKIPPED=0`, `GLIBC_FS_AT30_PASSED`, `TEST_EXIT=0`.
+- Empat kelompok: informasi filesystem (`statvfs`, `fstatvfs`); alokasi (`fallocate`, `posix_fallocate`); operasi relatif direktori (`mkdirat`, `openat`, `faccessat`, `fstatat`, `renameat`, `symlinkat`, `readlinkat`, `unlinkat`); serta directory stream (`fdopendir`, `dirfd`, `readdir`, `closedir`).
+- Pemeriksaan pertama salah membandingkan panjang target `renamed.txt` sebagai 10, lalu diperbaiki menjadi 11. Eksekusi ulang menghasilkan 30 PASS.
+- Batas hasil: hanya skenario yang diuji pada Termux/Android dengan loader GLIBC 2.44 terisolasi; bukan bukti seluruh kompatibilitas POSIX atau semua filesystem/kernel.
+
+Rincian prosedur, output, dan batas pengujian ada di `09-GLIBC-2.44-TESTING.md`.
