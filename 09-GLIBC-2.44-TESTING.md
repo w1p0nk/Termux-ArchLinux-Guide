@@ -238,3 +238,55 @@ TEST_EXIT=0
 ```
 
 Status: **PASS** untuk pengiriman sinyal ke thread tertentu dan eksekusi cleanup handler saat pembatalan thread pada skenario ini. Pengujian ini tidak mencakup seluruh variasi signal mask, signal safety, atau seluruh kondisi cleanup/concurrency.
+
+
+## 10. Process-shared mutex dan pemeriksaan robust-list
+
+### Process-shared mutex
+
+Program uji `glibc_process_shared_mutex_test` membuat mutex dengan atribut `PTHREAD_PROCESS_SHARED` di anonymous shared memory, kemudian menjalankan dua proses setelah `fork()`. Masing-masing proses menaikkan counter sebanyak 10.000 kali dengan mutex yang sama.
+
+Output runtime yang teramati:
+
+```text
+PROCESS_SHARED_MUTEX_INITIALIZED
+SHARED_COUNTER=20000
+PROCESS_SHARED_MUTEX: PASS
+GLIBC_PROCESS_SHARED_MUTEX_PASSED
+TEST_EXIT=0
+```
+
+Status: **PASS** untuk skenario dua proses dan 20.000 increment ini. Hasil ini membuktikan process-shared mutex bekerja pada skenario uji tersebut; tidak membuktikan semua pola sinkronisasi antarproses.
+
+### Robust mutex
+
+Program gabungan awal yang menguji robust mutex dan process-shared mutex tidak selesai dalam batas 15 detik (timeout). Pengujian diagnostik terpisah kemudian menunjukkan:
+
+```text
+STAGE 1: ROBUST MUTEX
+OWNER_LOCK: PASS
+OWNER_THREAD_EXITED
+ROBUST_RESULT: FAIL (Connection timed out)
+TEST_EXIT=2
+```
+
+Pemeriksaan syscall langsung melalui program GLIBC 2.44 menghasilkan:
+
+```text
+GET_ROBUST_LIST: FAIL
+ERRNO=38 (Function not implemented)
+TEST_EXIT=1
+```
+
+Dan syscall pasangannya:
+
+```text
+SET_ROBUST_LIST: FAIL errno=38 (Function not implemented)
+TEST_EXIT=1
+```
+
+Lingkungan melaporkan kernel Android `4.19.191-g52c8d4a17c63`. Pemeriksaan file `/proc/.../robust_list`, `/proc/kallsyms`, dan `/proc/config.gz` tidak memberikan informasi yang dapat memastikan konfigurasi kernel.
+
+Status: **BLOCKED / belum berfungsi pada jalur eksekusi yang diuji**. Kedua syscall robust-list mengembalikan `ENOSYS`, tetapi hasil ini saja belum membedakan apakah pembatasan berasal dari kernel, konfigurasi, atau lapisan pembatasan syscall. Jangan menyimpulkan seluruh kernel Android tidak mendukung robust futex, dan jangan menyebutnya sebagai kegagalan umum GLIBC.
+
+Process-shared mutex diuji ulang secara terpisah dan lulus seperti dicatat di atas. Dengan demikian timeout pengujian gabungan sebelumnya tidak boleh dipakai sebagai hasil untuk process-shared mutex.
