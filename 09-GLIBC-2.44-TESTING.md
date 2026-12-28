@@ -160,3 +160,19 @@ Jangan menjadikan hasil ini sebagai dasar untuk mengganti libc Android. Pengujia
 
 ---
 Status dokumen: hasil pengujian yang dicantumkan sudah terlihat pada output terminal; batas yang belum diuji ditandai secara eksplisit.
+
+
+## 7. Thread-local storage (TLS) dan isolasi errno
+
+Program uji `glibc_tls_test` membuat empat pthread. Setiap thread menetapkan nilai TLS (`__thread int`) dan `errno` yang berbeda, lalu memeriksa nilainya pada thread masing-masing. Program dikompilasi dengan GLIBC 2.44 dan dijalankan melalui loader terisolasi.
+
+Output runtime yang teramati:
+
+```text
+THREAD_LOCAL_STORAGE: PASS
+THREAD_ERRNO_ISOLATION: PASS
+GLIBC_TLS_TEST_PASSED
+TEST_EXIT=0
+```
+
+Status: **PASS** untuk TLS dan isolasi `errno` pada skenario empat thread ini. Ini tidak menguji seluruh variasi TLS atau seluruh kondisi konkurensi.
