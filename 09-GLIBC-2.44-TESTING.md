@@ -1,0 +1,162 @@
+# 09 — Pengujian GLIBC 2.44 di Termux ARM64
+
+Dokumen ini mencatat pengujian runtime GLIBC 2.44 yang benar-benar dijalankan di Termux pada perangkat Android. Pengujian ini **bukan** bukti bahwa seluruh aplikasi Linux atau seluruh ABI/kernel Linux kompatibel dengan Android.
+
+## 1. Lingkungan pengujian
+
+- Android 14, ABI ARM64 (aarch64).
+- Termux, tanpa root.
+- Clang 21.1.8.
+- GLIBC 2.44-0 diekstrak ke direktori uji di HOME; paket asli tidak dimodifikasi.
+- Loader: `$HOME/glibc-test/data/data/com.termux/files/usr/glibc/lib/ld-linux-aarch64.so.1`.
+
+Variabel yang digunakan:
+
+```sh
+G="$HOME/glibc-test/data/data/com.termux/files/usr/glibc"
+L="$G/lib/ld-linux-aarch64.so.1"
+```
+
+Jalankan binary uji melalui loader GLIBC:
+
+```sh
+env -u LD_PRELOAD "$L" --library-path "$G/lib" "$HOME/NAMA_BINARY"
+```
+
+Ganti NAMA_BINARY dengan nama program uji. Untuk membatasi waktu:
+
+```sh
+timeout 10s env -u LD_PRELOAD "$L" --library-path "$G/lib" "$HOME/NAMA_BINARY"
+```
+
+## 2. Hasil pengujian yang lulus
+
+Semua hasil di bawah berasal dari output terminal yang diperlihatkan selama sesi pengujian.
+
+| Area | Pengujian | Hasil teramati |
+|---|---|---|
+| Loader/runtime | Program hello dengan loader GLIBC | PASS, GLIBC_EXECUTION_OK, exit 0 |
+| Proses | fork() dan waitpid() | PASS, child dan parent selesai |
+| Proses | execve() menjalankan program anak | PASS |
+| PTY | forkpty() menjalankan /system/bin/sh | PASS, parent menerima keluaran shell |
+| Memori | anonymous mmap, baca/tulis, mprotect, munmap | PASS |
+| Memori | file-backed MAP_SHARED, msync, verifikasi isi file, mapping antar-proses | PASS |
+| Thread | 4 pthread, masing-masing 100.000 iterasi | PASS, total 400.000 |
+| Dynamic loading | dlopen("libm.so.6"), dlsym("cos"), dlclose() | PASS, cos(0.0) = 1.0 |
+| Signal | sigaction(SIGUSR1) dan raise(SIGUSR1) | PASS |
+| Sinkronisasi | pthread mutex dan condition variable | PASS |
+| Sinkronisasi | komunikasi dan penyelesaian worker thread | PASS |
+
+Penanda akhir yang terlihat untuk uji sinkronisasi:
+
+```text
+SIGNAL_HANDLER: PASS
+MUTEX_CONDITION_WAIT: PASS
+THREAD_SYNCHRONIZATION: PASS
+GLIBC_SYNC_SIGNAL_TEST_PASSED
+TEST_EXIT=0
+```
+
+Uji pthread:
+
+```text
+PTHREAD_THREADS: 4
+PTHREAD_TOTAL: 400000
+PTHREAD_TEST_PASSED
+PTHREAD_EXIT=0
+```
+
+Uji dynamic loading:
+
+```text
+DLOPEN_COS_ZERO: 1.0
+DLOPEN_TEST_PASSED
+DLOPEN_EXIT=0
+```
+
+## 3. Pengujian gabungan IPC dan tekanan sumber daya
+
+Pengujian ini menjalankan beban memori/CPU bersama pengujian IPC multiproses.
+
+| Beban memori | Durasi | IPC | Status |
+|---:|---:|---|---|
+| 128 MiB | 30 menit | 16 child; 101.731.232 transaksi tercatat pada menit ke-30 | PASS |
+| 256 MiB | 300 detik | 160.000/160.000 transaksi; 16/16 child | PASS |
+| 512 MiB | 300 detik | 160.000/160.000 transaksi; 16/16 child | PASS |
+| 1.024 MiB | 300 detik | 160.000/160.000 transaksi; 16/16 child | PASS |
+| 1.536 MiB | sekitar 4 detik sebelum dihentikan watchdog | IPC dihentikan (exit 143) | ABORTED, bukan PASS |
+
+Pada uji 1 GiB, output akhir menunjukkan:
+
+```text
+FINAL_RESULT=PASSED
+IPC_EXIT_CODE=0
+PRESSURE_EXIT_CODE=0
+RESOURCE_PRESSURE_TEST_V1_COMPLETED
+CPU_WORKERS_COMPLETED: 2/2
+IPC_TRANSACTIONS_VERIFIED: 160000/160000
+GLIBC_MULTIPROCESS_IPC_BATCH_PASSED
+```
+
+Uji 1,5 GiB dihentikan oleh watchdog karena MemAvailable turun melewati batas yang ditentukan. Penghentian ini dicatat sebagai **ABORTED**, bukan kegagalan GLIBC dan bukan keberhasilan uji 1,5 GiB. MemAvailable pulih setelah beban dihentikan.
+
+Pengujian tekanan sumber daya hanya membuktikan perilaku pada konfigurasi dan durasi yang dicatat. Ini bukan jaminan bebas memory leak, OOM, atau stabilitas jangka panjang.
+
+## 4. Catatan proses kompilasi
+
+Binary pthread, dynamic loading, dan signal/sinkronisasi dikompilasi untuk target aarch64-unknown-linux-gnu menggunakan startup object GLIBC dan linker LLD. Linking diarahkan langsung ke ELF libc.so.6 serta libc_nonshared.a, karena linker script GLIBC bawaan berisi path instalasi absolut yang tidak cocok dengan lokasi ekstraksi di HOME.
+
+Contoh pola kompilasi yang berhasil untuk program uji C sederhana:
+
+```sh
+G="$HOME/glibc-test/data/data/com.termux/files/usr/glibc"
+CINC="$(clang -print-resource-dir)/include"
+L="$G/lib/ld-linux-aarch64.so.1"
+
+clang --target=aarch64-unknown-linux-gnu \
+  -fuse-ld=lld -nostdlib -nostdinc \
+  -isystem "$G/include" \
+  -isystem "$CINC" \
+  "$G/lib/crt1.o" "$G/lib/crti.o" \
+  "$HOME/program_uji.c" \
+  -L"$G/lib" \
+  -Wl,--start-group \
+  -Wl,-l:libc.so.6 \
+  "$G/lib/libc_nonshared.a" \
+  -Wl,--end-group \
+  "$G/lib/crtn.o" \
+  -Wl,--dynamic-linker="$L" \
+  -o "$HOME/program_uji"
+```
+
+Untuk program pthread, tambahkan -D_REENTRANT. Untuk kompilasi program signal pada sesi ini, header ARM64 dan header kernel Termux juga diperlukan:
+
+`$KINC="$PREFIX/include/aarch64-linux-android"$`
+
+Lalu tambahkan jalur berikut sebelum direktori Clang:
+
+`-isystem "$KINC" -isystem "$PREFIX/include"$`
+
+Penggunaan header kernel dari Termux hanya diuji untuk menyelesaikan kompilasi program signal tersebut. Jangan menganggap seluruh header Android/Bionic dapat dipertukarkan dengan header GLIBC.
+
+## 5. Kendala yang ditemukan
+
+- Linker script libc.so dan libm.so memiliki path instalasi absolut. File asli tidak diubah; linking program uji dilakukan langsung ke libc.so.6.
+- Kompilasi signal awalnya gagal karena asm/sigcontext.h tidak ditemukan. Header ARM64 Termux ditambahkan sebagai jalur include, kemudian linux/types.h juga perlu dicari dari $PREFIX/include. Setelah itu kompilasi berhasil.
+- Percobaan kompilasi Android target sebelumnya meminta libunwind.a; konfigurasi target GNU Linux dengan linking langsung yang digunakan berikutnya berhasil untuk program uji yang tercatat.
+
+## 6. Batas kesimpulan dan pekerjaan berikutnya
+
+**Kesimpulan yang didukung hasil:** GLIBC 2.44 berhasil menjalankan program uji ARM64 yang menggunakan loader, proses, PTY, pemetaan memori, pthread, dynamic loading, signal, mutex, condition variable, dan IPC pada lingkungan Termux ini.
+
+**Belum dibuktikan:**
+- Kompatibilitas semua syscall Linux dengan kernel Android.
+- Kompatibilitas semua aplikasi dan library pihak ketiga.
+- Semua perilaku terminal, namespace, mount, networking, dan layanan systemd.
+- Stabilitas jangka panjang, bebas memory leak, atau ketahanan terhadap OOM.
+- Kemampuan menggantikan Bionic sebagai libc sistem Android.
+
+Jangan menjadikan hasil ini sebagai dasar untuk mengganti libc Android. Pengujian ini menggunakan loader dan library GLIBC secara terisolasi untuk program uji.
+
+---
+Status dokumen: hasil pengujian yang dicantumkan sudah terlihat pada output terminal; batas yang belum diuji ditandai secara eksplisit.
