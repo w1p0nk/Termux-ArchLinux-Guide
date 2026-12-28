@@ -873,3 +873,29 @@ Catatan batas:
 - Jangan menandai cancellation sebagai PASS hanya berdasarkan `gai_cancel() == EAI_CANCELED`; periksa pula `gai_error()`.
 
 **Status: temuan implementasi/status asynchronous cancellation terkonfirmasi pada skenario uji; penyebab yang lebih luas dan dampak pada resolver lain belum diuji.**
+
+
+### Tambahan investigasi asynchronous DNS — stress test 2.560 request (28 Desember 2026)
+
+Program `glibc_async_dns_cancel_stress.c` menjalankan 20 putaran, masing-masing 128 permintaan asynchronous ke alamat loopback numerik (total 2.560 permintaan), membatalkan setiap permintaan segera setelah submit, memantau `gai_error()` hingga 2 detik per putaran, lalu menguji 20 permintaan kontrol tanpa cancel.
+
+Hasil Arch GLIBC 2.43:
+
+- `CANCELED=1504`, `NOTCANCELED=374`, `ALLDONE=682`.
+- `ACTIVE_PENDING=1504`; semua 1.504 permintaan yang menerima `EAI_CANCELED` masih dilaporkan `EAI_INPROGRESS` setelah polling.
+- `SUBMIT_FAIL=0`; kontrol `CONTROL_OK=20`, `CONTROL_PENDING=0`; `ARCH_EXIT=2`.
+
+Hasil isolated GLIBC 2.44:
+
+- `CANCELED=1233`, `NOTCANCELED=327`, `ALLDONE=1000`.
+- `ACTIVE_PENDING=1233`; semua 1.233 permintaan yang menerima `EAI_CANCELED` masih dilaporkan `EAI_INPROGRESS` setelah polling.
+- `SUBMIT_FAIL=0`; kontrol `CONTROL_OK=20`, `CONTROL_PENDING=0`; `GLIBC244_EXIT=2`.
+
+Interpretasi dan batas:
+
+- Gejala status `EAI_INPROGRESS` setelah `gai_cancel() = EAI_CANCELED` teramati pada stress test kedua runtime. Ini konsisten dengan pengujian immediate-cancel sebelumnya.
+- Label `ACTIVE_PENDING` pada program berarti status API masih `EAI_INPROGRESS`; angka tersebut **tidak membuktikan** semua request masih aktif dikerjakan worker resolver.
+- Seluruh request kontrol berhasil pada kedua runtime, sehingga resolver masih dapat menyelesaikan permintaan baru setelah batch tersebut.
+- Perbedaan jumlah `CANCELED/NOTCANCELED/ALLDONE` antara dua eksekusi tidak membuktikan GLIBC 2.44 lebih baik atau lebih buruk; timing dan penjadwalan asynchronous memengaruhi hasil.
+- Exit 2 adalah status diagnostik program karena masih ada request yang dilaporkan pending, bukan crash GLIBC. Tidak ada submit failure.
+- Stress test ini belum mengukur penggunaan memori/pool secara langsung dan tidak membuktikan hang permanen atau kebocoran heap. Investigasi cancellation tetap **TERBUKA**.
