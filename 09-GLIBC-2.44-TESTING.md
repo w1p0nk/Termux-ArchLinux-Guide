@@ -526,3 +526,25 @@ TEST_EXIT=0
 ```
 
 Hasil: **PASS 30/30, 0 FAIL, tanpa SKIP**. Seluruh API dan skenario yang tercantum berhasil pada lingkungan Termux/Android yang diuji dengan GLIBC 2.44 melalui loader terisolasi. Hasil ini tidak membuktikan seluruh perilaku POSIX atau kompatibilitas semua filesystem dan kernel.
+
+
+## 21. Socket dan network APIs lokal — batch 30
+
+Program `glibc_socket_batch30` menjalankan 30 pemeriksaan socket lokal tanpa membutuhkan koneksi internet atau server eksternal.
+
+1. TCP loopback IPv4: `socket()`, `setsockopt()`, `getsockopt()`, `bind()`, `getsockname()`, `listen()`, `connect()`, `accept()`, dan `getpeername()`.
+2. Pertukaran data TCP: `send()`, `recv()`, balasan dua arah, `shutdown()`, dan verifikasi EOF.
+3. Multiplexing: `poll()` dan `select()` untuk mendeteksi data yang siap dibaca.
+4. UDP loopback IPv4: `socket()`, `bind()`, `getsockname()`, `sendto()`, `recvfrom()`, pemeriksaan alamat sumber, dan penutupan socket.
+
+Output runtime:
+
+```text
+BATCH30_TOTAL=30
+BATCH30_FAILURES=0
+BATCH30_SKIPPED=0
+GLIBC_SOCKET_BATCH30_PASSED
+TEST_EXIT=0
+```
+
+Hasil: **PASS 30/30, 0 FAIL, tanpa SKIP**. Ini memverifikasi skenario TCP dan UDP lokal yang tercantum pada lingkungan Termux/Android dengan GLIBC 2.44 melalui loader terisolasi. Pengujian ini tidak membuktikan seluruh API socket, protokol jaringan, komunikasi melalui jaringan eksternal, atau kompatibilitas semua kernel dan konfigurasi jaringan.
