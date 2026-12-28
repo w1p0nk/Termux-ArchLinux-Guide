@@ -334,3 +334,12 @@ Rincian program, output, dan batas pengujian ada di `09-GLIBC-2.44-TESTING.md`.
 - Batas hasil: pengujian ini hanya mencakup API dan skenario yang disebutkan, bukan seluruh perilaku filesystem POSIX atau seluruh filesystem Android.
 
 Rincian prosedur, output, dan batas pengujian ada di `09-GLIBC-2.44-TESTING.md`.
+
+
+### Tambahan hasil GLIBC — 28 Desember 2026 (filesystem lanjutan batch 30)
+
+- **PASS 30/30, 0 FAIL, tanpa SKIP**. Output: `BATCH30_TOTAL=30`, `BATCH30_FAILURES=0`, `GLIBC_FS_ADVANCED30_PASSED`, `TEST_EXIT=0`.
+- Kelompok yang berhasil: directory stream; permission (`chmod`, `fchmod`, `access)); timestamp (`utimensat`, `futimens)); truncate/`fsync`/`fdatasync`; descriptor (`dup`, `dup2`, shared offset); dan standard I/O (`fdopen`, `fputs`, `fflush`, `fclose`).
+- Batas hasil: PASS hanya untuk 30 skenario yang dijalankan pada lingkungan Termux/Android dengan loader GLIBC 2.44 terisolasi, bukan bukti seluruh kompatibilitas POSIX atau semua filesystem.
+
+Rincian prosedur, output, dan batas pengujian ada di `09-GLIBC-2.44-TESTING.md`.
