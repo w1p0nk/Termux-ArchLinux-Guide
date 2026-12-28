@@ -402,3 +402,31 @@ TEST_EXIT=0
 ```
 
 Status: **PASS 10/10** untuk pemeriksaan API dan operasi dasar yang dijelaskan di atas pada lingkungan uji ini. Pembacaan atribut scheduling tidak menguji perubahan prioritas atau penjadwalan aktual. Pemeriksaan try-lock tidak mengukur contention/fairness. Tes ini juga tidak membuktikan seluruh konfigurasi stack, guard-page protection, atau seluruh perilaku condition variable.
+
+
+## 16. Batch 50 pengujian pthread
+
+Program `glibc_pthread_batch50` menjalankan 50 pemeriksaan API dan operasi dasar pthread dalam satu eksekusi, dikelompokkan menjadi tujuh area:
+
+1. Identitas thread dan atribut thread: `pthread_self()`, `pthread_equal()`, nama thread, atribut stack thread aktif, guard size, dan status detach.
+2. Mutex: atribut mutex dan recursive mutex, termasuk lock dua kali, unlock dua kali, dan destroy.
+3. Condition variable: atribut clock, inisialisasi condition variable dan mutex, serta `pthread_cond_timedwait()` yang memverifikasi timeout.
+4. Read-write lock: atribut preferensi reader, inisialisasi, try-write-lock, unlock, dan try-read-lock.
+5. Thread-Specific Data: pembuatan key, empat thread, join, pemanggilan destructor, dan penghapusan key.
+6. Siklus hidup thread: create, join, verifikasi nilai hasil thread, detached thread, serta pembacaan/pengubahan cancel state dan cancel type.
+7. Scheduling dan sinkronisasi: pembacaan policy thread, inisialisasi atribut, pembacaan policy atribut, pengaturan policy `SCHED_OTHER`, dan pembacaan kembali.
+
+Catatan proses: eksekusi pertama menampilkan 56 pemeriksaan PASS tetapi gagal memenuhi target penghitung 50 (`BATCH50_TOTAL=56`, exit 1). Enam pemeriksaan tambahan dihapus dari hitungan; atribut thread tetap diinisialisasi sebelum digunakan. Program kemudian dikompilasi ulang dan dijalankan kembali.
+
+Output final yang teramati:
+
+```text
+BATCH50_TOTAL=50
+BATCH50_FAILURES=0
+GLIBC_PTHREAD_BATCH50_PASSED
+TEST_EXIT=0
+```
+
+Seluruh 50 pemeriksaan bernomor `TEST_01` sampai `TEST_50` menunjukkan PASS.
+
+Status: **PASS 50/50** untuk API dan operasi dasar yang benar-benar diperiksa dalam program ini. Ini bukan 50 skenario kompatibilitas independen dan tidak membuktikan seluruh perilaku pthread. Khususnya, pembacaan atribut scheduling dan pengaturan policy `SCHED_OTHER` tidak menguji fairness, prioritas real-time, atau perilaku scheduler saat contention. Condition variable hanya diuji untuk timeout yang diharapkan, bukan untuk membuktikan wake-up signal/broadcast pada waiter aktif.
