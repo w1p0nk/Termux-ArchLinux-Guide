@@ -296,3 +296,12 @@ Catatan: pengujian ini belum mengukur fairness atau prioritas aktual saat reader
 - Penanda akhir: `GLIBC_PTHREAD_TSD_PASSED`, `TEST_EXIT=0`.
 
 Hasil terbatas pada skenario empat thread ini. Rincian program, output, dan batas pengujian ada di `09-GLIBC-2.44-TESTING.md`.
+
+
+### Tambahan hasil pthread — 28 Desember 2026 (batch 10)
+
+- **PASS 10/10** dalam satu program dan satu eksekusi: identitas thread; nama thread; atribut dan rentang stack thread aktif; ukuran guard stack; status detach; inheritance scheduling; scheduling scope; recursive mutex; condition variable timed wait (timeout yang diharapkan); serta read-write lock try-lock.
+- Output: `BATCH10_FAILURES=0`, `GLIBC_PTHREAD_BATCH10_PASSED`, `TEST_EXIT=0`.
+- Batas hasil: pemeriksaan scheduling hanya membaca atribut, bukan mengukur perilaku scheduler; try-lock tidak mengukur fairness atau contention. Hasil terbatas pada operasi dasar dalam skenario uji ini.
+
+Rincian prosedur, output, dan batas pengujian ada di `09-GLIBC-2.44-TESTING.md`.
