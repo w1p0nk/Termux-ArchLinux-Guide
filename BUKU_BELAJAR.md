@@ -387,3 +387,14 @@ Rincian prosedur, output, dan batas pengujian ada di `09-GLIBC-2.44-TESTING.md`.
 - Batas hasil: pengujian menggunakan alamat loopback numerik; tidak membuktikan DNS eksternal atau seluruh layanan resolver.
 
 Rincian prosedur, output, dan batas pengujian ada di `09-GLIBC-2.44-TESTING.md`.
+
+
+### Tambahan hasil GLIBC — 28 Desember 2026 (asynchronous DNS resolver batch 30)
+
+- **PASS 30/30, 0 FAIL, tanpa SKIP**. Output final: `BATCH30_TOTAL=30`, `BATCH30_FAILURES=0`, `GLIBC_ASYNC_DNS30_PASSED`, `TEST_EXIT=0`.
+- API yang diperiksa: `gai_strerror`, mode `GAI_WAIT/GAI_NOWAIT`, `getaddrinfo_a`, `gai_error`, `gai_cancel`, `gai_suspend`, dan `freeaddrinfo`.
+- Skenario mencakup permintaan loopback numerik IPv4/IPv6 secara synchronous, asynchronous dengan cancel, dan beberapa permintaan asynchronous sekaligus.
+- Pada skenario cancel, `gai_cancel()` mengembalikan `EAI_CANCELED`, tetapi setelah proses tunggu selesai `gai_error()` menghasilkan 0. Permintaan ternyata telah selesai dengan sukses sebelum pembatalan menghentikannya; ini bukan kegagalan GLIBC.
+- Batas hasil: menggunakan alamat numerik loopback; belum membuktikan DNS eksternal, resolver jaringan, atau seluruh kondisi asynchronous resolver.
+
+Rincian prosedur, output, dan batas pengujian ada di `09-GLIBC-2.44-TESTING.md`.
