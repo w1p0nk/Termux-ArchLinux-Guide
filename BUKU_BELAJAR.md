@@ -286,3 +286,13 @@ Rincian output dan batas pengujian ada di `09-GLIBC-2.44-TESTING.md`.
 - Penanda akhir: `GLIBC_RWLOCK_ATTR_TEST_PASSED`, `TEST_EXIT=0`.
 
 Catatan: pengujian ini belum mengukur fairness atau prioritas aktual saat reader dan writer berkompetisi. Rincian ada di `09-GLIBC-2.44-TESTING.md`.
+
+
+### Tambahan hasil pthread — 28 Desember 2026 (Thread-Specific Data)
+
+- `pthread_key_create()`: **PASS**; key TSD berhasil dibuat dengan destructor.
+- `pthread_setspecific()` dan `pthread_getspecific()`: **PASS** pada empat thread; masing-masing thread menyimpan dan memverifikasi nilai miliknya.
+- Destructor: **PASS**; destructor berjalan saat keempat thread berakhir normal dan membebaskan alokasi masing-masing.
+- Penanda akhir: `GLIBC_PTHREAD_TSD_PASSED`, `TEST_EXIT=0`.
+
+Hasil terbatas pada skenario empat thread ini. Rincian program, output, dan batas pengujian ada di `09-GLIBC-2.44-TESTING.md`.
