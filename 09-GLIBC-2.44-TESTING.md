@@ -705,3 +705,24 @@ TEST_EXIT=0
 Status: **PASS 27/27, 0 FAIL** untuk skenario tambahan tersebut. Pada salinan output yang dikirim, baris `TEST_25 fork: PASS` tampak tercetak dua kali, sedangkan penghitung final melaporkan 27 pemeriksaan dan nol kegagalan. Hasil ini bukan bukti seluruh API GLIBC atau seluruh kompatibilitas Linux.
 
 Catatan lingkungan saat inventaris: Clang 21.1.8, target AArch64 Android; loader GLIBC 2.44 tersedia. Memori tersedia sekitar 1,2 GiB saat pengukuran, sehingga pengujian tekanan memori berat tidak diulang. Hasil pengujian terdahulu tetap dihitung; tes yang terhalang syscall/kernel atau batas lingkungan tetap dicatat sebagai BLOCKED, bukan FAIL GLIBC.
+
+
+# Ringkasan akhir pengujian GLIBC 2.44 — 28 Desember 2026
+
+## Kesimpulan
+
+Tahap pengujian API dan runtime GLIBC 2.44 pada Termux Android ARM64 dinyatakan **SELESAI untuk cakupan skenario yang tercatat dalam dokumen ini**. Pengujian mencakup loader/runtime, proses, memori, pthread dan sinkronisasi, semaphore, filesystem/I/O, socket, resolusi alamat, DNS asynchronous, waktu/clock, locale/encoding, regex/fnmatch, serta pemeriksaan sistem terpadu tambahan.
+
+Pengujian sistem terpadu terakhir melaporkan 27 pemeriksaan, nol kegagalan, dan exit code 0. Hasil batch sebelumnya yang memiliki output final PASS tetap menjadi bukti per skenario. Tidak dibuat angka total global karena tidak semua pengujian lama memiliki satu format penghitung yang seragam, dan sebagian tes eksplorasi/diagnostik tidak boleh dijumlahkan sebagai pemeriksaan final.
+
+## Pengecualian dan keterbatasan yang harus dipertahankan
+
+- **BLOCKED — robust mutex:** jalur `get_robust_list` dan `set_robust_list` yang diperiksa mengembalikan `ENOSYS`; percobaan owner-death berakhir timeout. Ini adalah hambatan pada jalur syscall/lingkungan yang diuji, bukan bukti bahwa seluruh GLIBC atau semua kernel Android gagal.
+- **ABORTED — tekanan memori 1,5 GiB:** dihentikan watchdog ketika memori tersedia melewati ambang aman. Ini bukan FAIL GLIBC. Uji tekanan yang lebih rendah telah lulus sebagaimana dicatat pada bagian sebelumnya.
+- **SKIP — hard link:** `link()` menerima `EACCES`; pemeriksaan hard-link dan inode dilewati karena pembatasan izin lingkungan.
+- Pengujian filesystem, socket, DNS, locale, regex, dan pthread hanya membuktikan API serta skenario yang tercantum. Numeric address resolution/loopback tidak membuktikan DNS internet; locale `C` dan UTF-8 tidak membuktikan ketersediaan semua locale; hasil pthread tidak membuktikan seluruh fairness/priority behavior.
+- Lingkungan uji adalah Android 14 ARM64 non-root. GLIBC 2.44 dijalankan secara terisolasi melalui loader sendiri; Android tetap menggunakan Bionic. Hasil ini tidak membuktikan bahwa GLIBC menggantikan Bionic, bahwa seluruh Linux ABI tersedia, atau bahwa semua aplikasi Linux akan berjalan.
+
+## Keputusan penutupan
+
+Tidak perlu menambah batch API kecil tanpa tujuan baru. Tahap ini ditutup dengan status **pengujian terpilih selesai; kompatibilitas penuh belum diklaim**. Jika kelak ada aplikasi Linux target tertentu, lakukan uji integrasi khusus terhadap aplikasi tersebut sebagai proyek terpisah, bukan memperpanjang daftar tes API secara tanpa batas.
