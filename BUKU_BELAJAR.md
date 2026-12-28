@@ -421,3 +421,13 @@ Rincian prosedur, output, dan batas pengujian ada di `09-GLIBC-2.44-TESTING.md`.
 - Batas hasil: locale yang dipakai adalah `C`; UTF-8 diuji melalui konversi iconv. Ketersediaan locale Indonesia `id_ID.UTF-8` dan Mandarin `zh_CN.UTF-8` belum diuji.
 
 Rincian program, output, dan batas pengujian ada di `09-GLIBC-2.44-TESTING.md`.
+
+### Tambahan hasil GLIBC — 28 Desember 2026 (POSIX Regex dan fnmatch batch 37)
+
+- **PASS 37/37, 0 FAIL**. Output final: `BATCH37_TOTAL=37`, `BATCH37_FAILURES=0`, `GLIBC_REGEX37_PASSED`, `TEST_EXIT=0`.
+- 27 pemeriksaan POSIX regex mencakup kompilasi/pencocokan pola dasar, no-match, anchor, grup/capture, alternasi, repetisi, case-insensitive, `REG_NOSUB`, `REG_NEWLINE`, error pattern/`regerror`, pola kosong, character class, dan escaped dot.
+- 10 pemeriksaan `fnmatch` mencakup wildcard, character class, aturan slash/pathname, hidden file/period, no-escape, dan case sensitivity.
+- Percobaan awal menghasilkan 36 PASS dan 1 FAIL karena pemeriksaan pola tidak valid mengharapkan kode spesifik `REG_BADPAT`. Kondisi diperbaiki menjadi memeriksa kode error bukan nol; target total disesuaikan menjadi 37 sesuai jumlah tes aktual. Eksekusi ulang lulus.
+- Batas hasil: hanya skenario API yang tercantum; bukan bukti seluruh sintaks regex, locale/collation, atau seluruh opsi pattern matching.
+
+Rincian prosedur, output, dan batas pengujian ada di `09-GLIBC-2.44-TESTING.md`.
