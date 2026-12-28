@@ -455,3 +455,21 @@ Pengecualian yang tetap dicatat:
 Kesimpulan harus dibaca sesuai batasnya: GLIBC 2.44 berhasil menjalankan banyak skenario API terpilih melalui loader terisolasi pada Termux Android ARM64. Android tetap menggunakan Bionic. Ini **bukan** bukti kompatibilitas penuh dengan seluruh Linux ABI atau semua aplikasi Linux. Tidak perlu menambah batch API tanpa sasaran baru; pengujian aplikasi nyata tertentu dapat dilakukan terpisah bila ada target aplikasi yang jelas.
 
 Rincian per kelompok, output, dan keterbatasan tersedia di `09-GLIBC-2.44-TESTING.md`.
+
+
+### Koreksi dan tambahan hasil GLIBC — 28 Desember 2026 (asynchronous DNS cancellation)
+
+Catatan asynchronous DNS sebelumnya terlalu menyederhanakan hasil pembatalan. Investigasi lanjutan memperlihatkan bahwa `gai_cancel()` yang mengembalikan `EAI_CANCELED` tidak selalu diikuti status akhir pada `gai_error()`; pada sebagian percobaan langsung, status tetap `EAI_INPROGRESS` selama masa observasi. Karena itu, klaim terdahulu bahwa permintaan hanya selesai sukses sebelum cancel menghentikannya tidak berlaku untuk semua percobaan dan harus dianggap belum tuntas.
+
+- Batch 20 permintaan asynchronous tanpa cancel: **PASS 20/20** pada Arch GLIBC 2.43 dan GLIBC 2.44; seluruh permintaan selesai, tidak ada pending.
+- Uji jeda cancel 35 percobaan per versi (5 percobaan pada setiap jeda 0, 1, 5, 10, 25, 50, 100 ms): kedua versi menunjukkan hasil identik.
+- Jeda 0 ms: 3/5 selesai normal, 2/5 tetap `EAI_INPROGRESS` selama observasi.
+- Jeda 1–100 ms: 5/5 selesai normal pada setiap kelompok.
+- Ringkasan masing-masing versi: `COMPLETED=33`, `CANCELED=0`, `PENDING=2`, `SUBMIT_FAIL=0`, `RESULT_OK=33`, `TOTAL=35`, exit 0.
+- Interpretasi: gejala pembatalan langsung muncul pada kedua versi; belum terbukti sebagai masalah khusus GLIBC 2.44. Status pending selama pengamatan bukan bukti hang permanen dan akar masalah belum diketahui.
+
+**Status asynchronous DNS cancellation: INVESTIGASI MASIH TERBUKA.** Rincian program, output, dan batas kesimpulan ada di `09-GLIBC-2.44-TESTING.md`.
+
+### Koreksi status keseluruhan pengujian GLIBC
+
+Pernyataan terdahulu bahwa tahap pengujian telah selesai tidak lagi berlaku. Pengujian masih berlangsung; hasil PASS yang sudah diverifikasi tetap dicatat per skenario, sementara kasus yang belum tuntas tidak boleh dianggap selesai. Kasus asynchronous DNS cancellation dan `glibc_execve_parent` masih perlu ditindaklanjuti. Jangan mengubah status SKIP, BLOCKED, ABORTED, TIMEOUT, atau pending menjadi PASS.
