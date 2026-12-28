@@ -366,3 +366,39 @@ TEST_EXIT=0
 ```
 
 Status: **PASS** untuk pembuatan key, penyimpanan/pengambilan data khusus thread, dan pemanggilan destructor pada skenario empat thread yang berakhir normal. Hasil ini tidak menguji seluruh kondisi destructor, iterasi destructor berulang, atau seluruh pola konkurensi TSD.
+
+
+## 15. Batch 10 pengujian pthread
+
+Program uji `glibc_pthread_batch10` menjalankan sepuluh pemeriksaan dalam satu proses dan satu eksekusi:
+
+1. Identitas thread dengan `pthread_self()` dan `pthread_equal()`.
+2. Nama thread melalui `pthread_setname_np()` dan `pthread_getname_np()`.
+3. Atribut stack thread aktif melalui `pthread_getattr_np()` dan `pthread_attr_getstack()`, termasuk pemeriksaan bahwa alamat variabel lokal berada di dalam rentang stack yang dilaporkan.
+4. Pembacaan ukuran guard stack dengan `pthread_attr_getguardsize()`.
+5. Pembacaan status detach default (`PTHREAD_CREATE_JOINABLE`).
+6. Pembacaan atribut inheritance scheduling.
+7. Pembacaan atribut scheduling scope.
+8. Recursive mutex: pemasangan dan pembacaan tipe atribut, dua kali lock dan dua kali unlock.
+9. Condition variable dengan `pthread_cond_timedwait()`; timeout `ETIMEDOUT` yang diharapkan diverifikasi.
+10. Read-write lock dengan `pthread_rwlock_trywrlock()` dan `pthread_rwlock_tryrdlock()`, disertai unlock.
+
+Output runtime yang teramati:
+
+```text
+TEST_01: PASS
+TEST_02: PASS
+TEST_03: PASS
+TEST_04: PASS
+TEST_05: PASS
+TEST_06: PASS
+TEST_07: PASS
+TEST_08: PASS
+TEST_09: PASS
+TEST_10: PASS
+BATCH10_FAILURES=0
+GLIBC_PTHREAD_BATCH10_PASSED
+TEST_EXIT=0
+```
+
+Status: **PASS 10/10** untuk pemeriksaan API dan operasi dasar yang dijelaskan di atas pada lingkungan uji ini. Pembacaan atribut scheduling tidak menguji perubahan prioritas atau penjadwalan aktual. Pemeriksaan try-lock tidak mengukur contention/fairness. Tes ini juga tidak membuktikan seluruh konfigurasi stack, guard-page protection, atau seluruh perilaku condition variable.
