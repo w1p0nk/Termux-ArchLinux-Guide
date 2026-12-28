@@ -363,3 +363,15 @@ Rincian prosedur, output, dan batas pengujian ada di `09-GLIBC-2.44-TESTING.md`.
 - Batas hasil: hanya skenario socket lokal yang diuji dengan loader GLIBC 2.44 terisolasi pada Termux/Android. Bukan bukti seluruh API socket, protokol jaringan, jaringan eksternal, atau semua kernel/konfigurasi.
  
 Rincian prosedur, output, dan batas pengujian ada di `09-GLIBC-2.44-TESTING.md`.
+
+
+### Tambahan hasil GLIBC — 28 Desember 2026 (Unix domain socket dan non-blocking batch 39)
+
+- **PASS 39/39, 0 FAIL, tanpa SKIP**. Output final: `BATCH39_TOTAL=39`, `BATCH39_FAILURES=0`, `BATCH39_SKIPPED=0`, `GLIBC_UNIX_BATCH39_PASSED`, `TEST_EXIT=0`.
+- Unix stream dan datagram `socketpair()` berhasil, termasuk komunikasi dua arah, shutdown/EOF, dan penutupan descriptor.
+- Unix pathname stream socket berhasil: bind, listen, connect, accept, pertukaran data, poll, dan unlink pathname.
+- Non-blocking I/O berhasil: `fcntl` mengaktifkan `O_NONBLOCK`, pembacaan kosong menghasilkan `EAGAIN/EWOULDBLOCK`, `poll` mendeteksi kesiapan, dan `sendmsg`/`recvmsg` berhasil dengan dua `iovec`.
+- Eksekusi pertama mendeteksi ketidaksesuaian penghitung (39 tes aktual, target awal 30), bukan kegagalan API. Target diperbaiki menjadi 39 dan pengujian ulang lulus dengan exit 0.
+- Batas hasil: hanya skenario yang tercantum pada Termux/Android dengan loader GLIBC 2.44 terisolasi; bukan bukti seluruh API socket atau kompatibilitas semua kernel/konfigurasi Android.
+
+Rincian prosedur, output, dan batas pengujian ada di `09-GLIBC-2.44-TESTING.md`.
