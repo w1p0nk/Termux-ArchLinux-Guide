@@ -398,3 +398,16 @@ Rincian prosedur, output, dan batas pengujian ada di `09-GLIBC-2.44-TESTING.md`.
 - Batas hasil: menggunakan alamat numerik loopback; belum membuktikan DNS eksternal, resolver jaringan, atau seluruh kondisi asynchronous resolver.
 
 Rincian prosedur, output, dan batas pengujian ada di `09-GLIBC-2.44-TESTING.md`.
+
+
+### Tambahan hasil GLIBC — 28 Desember 2026 (POSIX Time dan Clock API batch 30)
+
+- **PASS 30/30, 0 FAIL**. Output final: `BATCH30_TOTAL=30`, `BATCH30_FAILURES=0`, `GLIBC_TIME_CLOCK30_PASSED`, `TEST_EXIT=0`.
+- System clock berhasil diuji melalui `clock_gettime` untuk realtime/monotonic, `clock_getres`, dan pemeriksaan monotonic non-decreasing.
+- Fungsi time-of-day dan konversi berhasil: `gettimeofday`, `time`, `gmtime_r`, `localtime_r`, `mktime`, `difftime`, `strftime`, dan `strptime`.
+- Fungsi sleep berhasil: `nanosleep`, `clock_nanosleep` dengan clock realtime/monotonic, serta mode absolut.
+- Fungsi tambahan yang lulus: `clock`, `timegm`, `asctime_r`, `ctime_r`, `gmtime`, dan `localtime`.
+- Percobaan pertama menghitung 31 tes karena dua fungsi non-reentrant dihitung terpisah. Keduanya digabung menjadi satu pemeriksaan gabungan; eksekusi ulang menghasilkan 30 PASS dan exit 0.
+- Batas hasil: hanya skenario waktu yang tercantum pada Termux/Android dengan loader GLIBC 2.44 terisolasi. Tidak membuktikan ketepatan waktu real-time, semua zona waktu/DST, atau seluruh kompatibilitas POSIX.
+
+Rincian prosedur, output, dan batas pengujian ada di `09-GLIBC-2.44-TESTING.md`.
