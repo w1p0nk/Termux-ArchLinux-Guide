@@ -484,3 +484,16 @@ Pernyataan terdahulu bahwa tahap pengujian telah selesai tidak lagi berlaku. Pen
 - Hasil ini tidak mereproduksi pending sporadis pada uji immediate-cancel satu permintaan. Investigasi asynchronous DNS cancellation tetap **TERBUKA**; penyebab belum diketahui.
 
 Rincian ada di `09-GLIBC-2.44-TESTING.md`.
+
+
+### Tambahan investigasi asynchronous DNS — uji tunggu 30 detik (28 Desember 2026)
+
+Program yang sama menjalankan 20 permintaan asynchronous dengan cancel langsung, lalu memantau sampai sekitar 30 detik.
+
+- Arch GLIBC 2.43: 10 selesai, 0 berstatus canceled, 10 tetap pending; `SUSPEND_LAST=-103`; program diagnostik exit 2.
+- GLIBC 2.44: 6 selesai, 0 berstatus canceled, 14 tetap pending; `SUSPEND_LAST=-103`; program diagnostik exit 2.
+- Pada kedua runtime, sebagian `gai_error()` tetap `EAI_INPROGRESS` meskipun `gai_suspend()` terakhir mengembalikan `EAI_ALLDONE`.
+- Exit 2 menandakan request masih pending menurut program uji, bukan crash GLIBC. Perbedaan jumlah pending belum membuktikan regresi versi karena timing operasi asynchronous dapat berubah.
+- Kesimpulan: request pending setidaknya 30 detik sudah teramati pada kedua runtime. Hang permanen dan penyebabnya belum diketahui; investigasi tetap **TERBUKA**.
+
+Rincian dan batas kesimpulan dicatat di `09-GLIBC-2.44-TESTING.md`.
