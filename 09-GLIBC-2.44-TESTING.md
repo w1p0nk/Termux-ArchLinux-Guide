@@ -707,22 +707,67 @@ Status: **PASS 27/27, 0 FAIL** untuk skenario tambahan tersebut. Pada salinan ou
 Catatan lingkungan saat inventaris: Clang 21.1.8, target AArch64 Android; loader GLIBC 2.44 tersedia. Memori tersedia sekitar 1,2 GiB saat pengukuran, sehingga pengujian tekanan memori berat tidak diulang. Hasil pengujian terdahulu tetap dihitung; tes yang terhalang syscall/kernel atau batas lingkungan tetap dicatat sebagai BLOCKED, bukan FAIL GLIBC.
 
 
-# Ringkasan akhir pengujian GLIBC 2.44 — 28 Desember 2026
+## 18. Investigasi asynchronous DNS cancellation — 28 Desember 2026
 
-## Kesimpulan
+### Kontrol tanpa pembatalan
 
-Tahap pengujian API dan runtime GLIBC 2.44 pada Termux Android ARM64 dinyatakan **SELESAI untuk cakupan skenario yang tercatat dalam dokumen ini**. Pengujian mencakup loader/runtime, proses, memori, pthread dan sinkronisasi, semaphore, filesystem/I/O, socket, resolusi alamat, DNS asynchronous, waktu/clock, locale/encoding, regex/fnmatch, serta pemeriksaan sistem terpadu tambahan.
+Program `glibc_async_dns_nocancel20` mengirim 20 permintaan `getaddrinfo_a(GAI_NOWAIT)` untuk alamat numerik loopback secara bersamaan, kemudian memeriksa status setiap permintaan.
 
-Pengujian sistem terpadu terakhir melaporkan 27 pemeriksaan, nol kegagalan, dan exit code 0. Hasil batch sebelumnya yang memiliki output final PASS tetap menjadi bukti per skenario. Tidak dibuat angka total global karena tidak semua pengujian lama memiliki satu format penghitung yang seragam, dan sebagian tes eksplorasi/diagnostik tidak boleh dijumlahkan sebagai pemeriksaan final.
+Hasil pada Arch GLIBC 2.43:
 
-## Pengecualian dan keterbatasan yang harus dipertahankan
+```text
+COMPLETED=20 PENDING=0 WAITS=0
+TOTAL=20 FAILURES=0
+ARCH_EXIT=0
+```
 
-- **BLOCKED — robust mutex:** jalur `get_robust_list` dan `set_robust_list` yang diperiksa mengembalikan `ENOSYS`; percobaan owner-death berakhir timeout. Ini adalah hambatan pada jalur syscall/lingkungan yang diuji, bukan bukti bahwa seluruh GLIBC atau semua kernel Android gagal.
-- **ABORTED — tekanan memori 1,5 GiB:** dihentikan watchdog ketika memori tersedia melewati ambang aman. Ini bukan FAIL GLIBC. Uji tekanan yang lebih rendah telah lulus sebagaimana dicatat pada bagian sebelumnya.
-- **SKIP — hard link:** `link()` menerima `EACCES`; pemeriksaan hard-link dan inode dilewati karena pembatasan izin lingkungan.
-- Pengujian filesystem, socket, DNS, locale, regex, dan pthread hanya membuktikan API serta skenario yang tercantum. Numeric address resolution/loopback tidak membuktikan DNS internet; locale `C` dan UTF-8 tidak membuktikan ketersediaan semua locale; hasil pthread tidak membuktikan seluruh fairness/priority behavior.
-- Lingkungan uji adalah Android 14 ARM64 non-root. GLIBC 2.44 dijalankan secara terisolasi melalui loader sendiri; Android tetap menggunakan Bionic. Hasil ini tidak membuktikan bahwa GLIBC menggantikan Bionic, bahwa seluruh Linux ABI tersedia, atau bahwa semua aplikasi Linux akan berjalan.
+Binary yang sama dijalankan melalui loader GLIBC 2.44 terisolasi:
 
-## Keputusan penutupan
+```text
+COMPLETED=20 PENDING=0 WAITS=0
+TOTAL=20 FAILURES=0
+TEST_EXIT=0
+```
 
-Tidak perlu menambah batch API kecil tanpa tujuan baru. Tahap ini ditutup dengan status **pengujian terpilih selesai; kompatibilitas penuh belum diklaim**. Jika kelak ada aplikasi Linux target tertentu, lakukan uji integrasi khusus terhadap aplikasi tersebut sebagai proyek terpisah, bukan memperpanjang daftar tes API secara tanpa batas.
+Status: **PASS 20/20 pada kedua versi** untuk batch asynchronous tanpa pembatalan.
+
+### Uji jeda sebelum gai_cancel — 35 percobaan per versi
+
+Program `glibc_async_dns_delay35` menjalankan lima percobaan pada setiap jeda sebelum `gai_cancel()`: 0, 1, 5, 10, 25, 50, dan 100 ms. Status akhir diperiksa menggunakan `gai_error()`, dengan masa observasi maksimum sekitar satu detik per permintaan.
+
+Hasil yang terlihat identik pada Arch GLIBC 2.43 dan GLIBC 2.44:
+
+| Jeda | Selesai normal | Masih EAI_INPROGRESS |
+|---:|---:|---:|
+| 0 ms | 3/5 | 2/5 |
+| 1 ms | 5/5 | 0/5 |
+| 5 ms | 5/5 | 0/5 |
+| 10 ms | 5/5 | 0/5 |
+| 25 ms | 5/5 | 0/5 |
+| 50 ms | 5/5 | 0/5 |
+| 100 ms | 5/5 | 0/5 |
+| **Total** | **33/35** | **2/35** |
+
+Ringkasan masing-masing runtime:
+
+```text
+SUMMARY COMPLETED=33 CANCELED=0 PENDING=2 SUBMIT_FAIL=0 RESULT_OK=33 TOTAL=35
+TEST_EXIT=0
+```
+
+`ARCH_PIPE_EXIT=0` dan `GLIBC244_PIPE_EXIT=0`.
+
+### Interpretasi dan batas kesimpulan
+
+- Permintaan asynchronous tanpa cancel berhasil pada batch 20 di kedua versi.
+- Dua permintaan dari 35 percobaan tetap berstatus `EAI_INPROGRESS` setelah pembatalan langsung pada jeda 0 ms; tidak ada pada jeda 1–100 ms dalam sampel ini.
+- Pola yang sama pada GLIBC 2.43 dan 2.44 menunjukkan bahwa gejala ini **tidak terbukti khusus GLIBC 2.44**.
+- `gai_cancel()` mengembalikan kode yang berbeda menurut kondisi saat permintaan diperiksa; kode balik cancel tidak boleh diperlakukan sebagai bukti bahwa `gai_error()` sudah mencapai status akhir.
+- Status pending selama jendela observasi tidak membuktikan hang permanen atau menjelaskan penyebab internal. Belum ada kesimpulan akar masalah.
+- Investigasi asynchronous DNS **masih terbuka**. Jangan menandai seluruh batch asynchronous DNS 30 sebagai lulus tanpa pengecualian; hasil awal cancellation perlu dibaca bersama diagnostik ini.
+
+### Status pekerjaan pengujian
+
+**PENGUJIAN MASIH BERLANGSUNG.** Bagian-bagian sebelumnya mencatat hasil terpilih yang telah diverifikasi, bukan penutupan menyeluruh. Masih ada kasus diagnostik yang perlu diklasifikasikan, termasuk asynchronous DNS cancellation dan `glibc_execve_parent` dari sapuan runtime. PASS, FAIL, SKIP, TIMEOUT, ABORTED, dan BLOCKED harus tetap dibedakan.
+
+Android tetap menggunakan Bionic; GLIBC 2.44 dijalankan secara terisolasi. Hasil ini bukan klaim kompatibilitas penuh Linux atau seluruh aplikasi.
