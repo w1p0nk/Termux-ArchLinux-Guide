@@ -217,3 +217,24 @@ TEST_EXIT=0
 ```
 
 Status: **PASS** untuk custom thread stack 1 MiB dan thread cancellation pada konfigurasi tersebut. `libgcc_s.so.1` dari rootfs Arch berhasil digunakan melalui jalur library runtime; file tidak disalin ke direktori GLIBC uji. Keberhasilan ini bergantung pada tersedianya library tersebut di jalur pencarian runtime. Ini bukan bukti kompatibilitas semua versi `libgcc_s` atau semua skenario pthread.
+
+
+## 9. pthread targeted signal dan cleanup handler
+
+Program uji `glibc_pthread_signal_cleanup_test` memeriksa dua perilaku:
+
+1. `pthread_kill()` mengirim `SIGUSR1` ke thread tertentu. Signal handler menerima sinyal tersebut dan worker thread menyelesaikan tugasnya.
+2. Worker thread kedua memasang cleanup handler dengan `pthread_cleanup_push()`. Thread dibatalkan menggunakan `pthread_cancel()`, lalu `pthread_join()` memeriksa status `PTHREAD_CANCELED` dan cleanup handler diverifikasi telah berjalan.
+
+Program dikompilasi dan dijalankan melalui loader GLIBC 2.44 terisolasi. Runtime menggunakan `libgcc_s.so.1` dari rootfs Arch melalui `LD_LIBRARY_PATH`, seperti pengujian thread cancellation sebelumnya.
+
+Output runtime yang terlihat:
+
+```text
+PTHREAD_TARGETED_SIGNAL: PASS
+PTHREAD_CLEANUP_HANDLER: PASS
+GLIBC_PTHREAD_SIGNAL_CLEANUP_PASSED
+TEST_EXIT=0
+```
+
+Status: **PASS** untuk pengiriman sinyal ke thread tertentu dan eksekusi cleanup handler saat pembatalan thread pada skenario ini. Pengujian ini tidak mencakup seluruh variasi signal mask, signal safety, atau seluruh kondisi cleanup/concurrency.
