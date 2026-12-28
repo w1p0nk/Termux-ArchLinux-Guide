@@ -268,3 +268,12 @@ Rincian program, output, dan batas kesimpulan ada di `09-GLIBC-2.44-TESTING.md`.
 - Penanda akhir: `GLIBC_PTHREAD_RWLOCK_BARRIER_PASSED`, `TEST_EXIT=0`.
 
 Hasil ini terbatas pada skenario empat thread tersebut. Rincian program dan output ada di `09-GLIBC-2.44-TESTING.md`.
+
+
+### Tambahan hasil pthread — 28 Desember 2026 (spinlock dan once)
+
+- pthread spinlock: **PASS**. Empat thread melakukan total 40.000 increment dengan counter akhir `SPINLOCK_COUNTER=40000`.
+- pthread once: **PASS**. Fungsi inisialisasi hanya dijalankan satu kali, `ONCE_INIT_COUNTER=1`.
+- Penanda akhir: `GLIBC_PTHREAD_SPIN_ONCE_PASSED`, `TEST_EXIT=0`.
+
+Rincian output dan batas pengujian ada di `09-GLIBC-2.44-TESTING.md`.
