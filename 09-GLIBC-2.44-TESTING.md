@@ -816,3 +816,23 @@ GLIBC244_EXIT=2
 - Jumlah pending berbeda (10 pada Arch 2.43 dan 14 pada GLIBC 2.44). Karena operasi asynchronous dan timing berbeda, satu percobaan ini tidak cukup untuk menyimpulkan regresi atau perbedaan kualitas antarversi.
 - Exit 2 adalah kode diagnostik program ketika masih ada request pending; bukan bukti crash GLIBC.
 - Status: **INVESTIGASI TERBUKA**. Pending setidaknya 30 detik telah teramati, tetapi hang permanen dan akar penyebab belum dibuktikan. Perlu eksperimen lanjutan sebelum kesimpulan akhir.
+
+
+### Tambahan investigasi asynchronous DNS — polling tanpa gai_suspend (28 Desember 2026)
+
+Program `glibc_async_dns_poll30` menjalankan 20 permintaan asynchronous ke alamat loopback numerik, memanggil `gai_cancel()` segera setelah setiap permintaan, lalu memeriksa `gai_error()` melalui polling setiap 100 ms selama maksimal 30 detik. Program ini **tidak menggunakan `gai_suspend()`**.
+
+Hasil yang teramati:
+
+| Runtime | Selesai (`0`) | Canceled (`EAI_CANCELED`) | Pending (`EAI_INPROGRESS`) | Exit diagnostik |
+|---|---:|---:|---:|---:|
+| Arch GLIBC 2.43 | 8 | 0 | 12 | 2 |
+| GLIBC 2.44 terisolasi | 12 | 0 | 8 | 2 |
+
+- Pada kedua runtime, tidak ada request yang mencapai status akhir `EAI_CANCELED`.
+- Sebagian request yang sebelumnya memperoleh hasil `gai_cancel() = EAI_CANCELED` (-101) tetap berstatus `EAI_INPROGRESS` setelah observasi 30 detik.
+- Karena gejala pending juga muncul tanpa memanggil `gai_suspend()`, `gai_suspend()` bukan prasyarat terjadinya gejala tersebut.
+- Jumlah pending berbeda (12 vs 8), tetapi satu percobaan per runtime tidak cukup untuk menyatakan GLIBC 2.44 lebih baik atau menunjukkan regresi/perbaikan versi.
+- Exit 2 adalah kode diagnostik program karena masih ada request pending; bukan bukti crash GLIBC atau hang permanen.
+
+**Kesimpulan:** asynchronous DNS cancellation masih **INVESTIGASI TERBUKA**. Gejala pending teramati pada kedua runtime dan tidak bergantung pada `gai_suspend()`; akar penyebab dan apakah request akhirnya selesai setelah masa observasi belum diketahui.
