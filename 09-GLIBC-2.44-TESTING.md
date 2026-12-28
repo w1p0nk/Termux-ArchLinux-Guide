@@ -290,3 +290,22 @@ Lingkungan melaporkan kernel Android `4.19.191-g52c8d4a17c63`. Pemeriksaan file 
 Status: **BLOCKED / belum berfungsi pada jalur eksekusi yang diuji**. Kedua syscall robust-list mengembalikan `ENOSYS`, tetapi hasil ini saja belum membedakan apakah pembatasan berasal dari kernel, konfigurasi, atau lapisan pembatasan syscall. Jangan menyimpulkan seluruh kernel Android tidak mendukung robust futex, dan jangan menyebutnya sebagai kegagalan umum GLIBC.
 
 Process-shared mutex diuji ulang secara terpisah dan lulus seperti dicatat di atas. Dengan demikian timeout pengujian gabungan sebelumnya tidak boleh dipakai sebagai hasil untuk process-shared mutex.
+
+
+## 11. pthread read-write lock dan barrier
+
+Program uji `glibc_pthread_rwlock_barrier_test` membuat empat pthread. Thread 0 melakukan 10.000 penulisan dengan `pthread_rwlock_wrlock()`; tiga thread lain mengakses nilai bersama menggunakan `pthread_rwlock_rdlock()`. Setelah pekerjaan selesai, keempat thread menunggu pada `pthread_barrier_wait()`.
+
+Program dikompilasi untuk target AArch64 GNU/Linux dan dijalankan dengan loader GLIBC 2.44 terisolasi. Runtime menggunakan direktori library GLIBC uji dan rootfs Arch melalui `LD_LIBRARY_PATH`.
+
+Output runtime yang teramati:
+
+```text
+RWLOCK_FINAL_VALUE=10000
+PTHREAD_RWLOCK: PASS
+PTHREAD_BARRIER: PASS
+GLIBC_PTHREAD_RWLOCK_BARRIER_PASSED
+TEST_EXIT=0
+```
+
+Status: **PASS** untuk read-write lock dan barrier pada skenario empat thread ini. Hasil ini tidak mencakup seluruh pola konkurensi atau seluruh opsi atribut rwlock/barrier.
