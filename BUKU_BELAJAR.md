@@ -353,3 +353,13 @@ Rincian prosedur, output, dan batas pengujian ada di `09-GLIBC-2.44-TESTING.md`.
 - Batas hasil: hanya skenario yang diuji pada Termux/Android dengan loader GLIBC 2.44 terisolasi; bukan bukti seluruh kompatibilitas POSIX atau semua filesystem/kernel.
 
 Rincian prosedur, output, dan batas pengujian ada di `09-GLIBC-2.44-TESTING.md`.
+
+
+### Tambahan hasil GLIBC — 28 Desember 2026 (socket dan network APIs lokal batch 30)
+
+- **PASS 30/30, 0 FAIL, tanpa SKIP**. Output: `BATCH30_TOTAL=30`, `BATCH30_FAILURES=0`, `BATCH30_SKIPPED=0`, `GLIBC_SOCKET_BATCH30_PASSED`, `TEST_EXIT=0`.
+- TCP loopback IPv4 berhasil: pembuatan socket, opsi socket, bind/listen/connect/accept, pertukaran data dua arah, shutdown/EOF, serta `getsockname` dan `getpeername`.
+- UDP loopback IPv4 berhasil: bind, `sendto`/`recvfrom`, alamat sumber, dan penutupan socket. `poll` dan `select` juga berhasil mendeteksi data TCP yang siap dibaca; `poll` berhasil pada UDP.
+- Batas hasil: hanya skenario socket lokal yang diuji dengan loader GLIBC 2.44 terisolasi pada Termux/Android. Bukan bukti seluruh API socket, protokol jaringan, jaringan eksternal, atau semua kernel/konfigurasi.
+ 
+Rincian prosedur, output, dan batas pengujian ada di `09-GLIBC-2.44-TESTING.md`.
