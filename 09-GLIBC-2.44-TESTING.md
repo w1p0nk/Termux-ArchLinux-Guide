@@ -597,3 +597,26 @@ TEST_EXIT=0
 ```
 
 Hasil: **PASS 30/30, 0 FAIL, tanpa SKIP**. Ini membuktikan skenario konversi alamat dan resolusi alamat numerik yang tercantum pada lingkungan Termux/Android dengan GLIBC 2.44 melalui loader terisolasi. Tidak membuktikan DNS eksternal, seluruh layanan resolver, atau kompatibilitas semua konfigurasi jaringan.
+
+
+## 24. Asynchronous DNS resolver — batch 30
+
+Program `glibc_async_dns30.c` menjalankan 30 pemeriksaan terhadap GNU asynchronous name resolution API:
+
+1. Pesan error `gai_strerror()` untuk `EAI_NONAME`, `EAI_CANCELED`, `EAI_AGAIN`, dan `EAI_SYSTEM`, serta konstanta mode `GAI_WAIT` dan `GAI_NOWAIT`.
+2. `getaddrinfo_a(GAI_WAIT)` untuk alamat loopback numerik IPv4 dan IPv6, termasuk `gai_error()`, pemeriksaan hasil/family/port, dan `freeaddrinfo()`.
+3. `getaddrinfo_a(GAI_NOWAIT)`, `gai_error()`, `gai_cancel()`, `gai_suspend()`, pemeriksaan status akhir, dan cleanup.
+4. Dua permintaan asynchronous IPv4 dan IPv6 sekaligus, penantian penyelesaian, pemeriksaan hasil, dan cleanup.
+
+Pada percobaan awal, jumlah pemeriksaan aktual 28 sedangkan target penghitung 30; dua pemeriksaan `gai_strerror(EAI_AGAIN)` dan `gai_strerror(EAI_SYSTEM)` ditambahkan. Percobaan berikutnya menemukan alur cancel yang tidak menunggu saat `gai_cancel()` mengembalikan `EAI_CANCELED`. Alur diperbaiki agar tetap menunggu penyelesaian permintaan. Pemeriksaan diagnostik akhir menunjukkan `gai_cancel()` mengembalikan `EAI_CANCELED`, kemudian setelah `gai_suspend()` selesai, `gai_error()` mengembalikan 0 (permintaan selesai dengan sukses). Ini merupakan hasil sah: permintaan sudah selesai sebelum pembatalan dapat menghentikannya.
+
+Output runtime final:
+
+```text
+BATCH30_TOTAL=30
+BATCH30_FAILURES=0
+GLIBC_ASYNC_DNS30_PASSED
+TEST_EXIT=0
+```
+
+Hasil: **PASS 30/30, 0 FAIL**. Tidak ada SKIP pada eksekusi final. Pengujian memakai alamat loopback numerik; hasil ini tidak membuktikan DNS eksternal, resolver jaringan, atau seluruh perilaku asynchronous resolver pada semua kondisi konkurensi/kernel.
