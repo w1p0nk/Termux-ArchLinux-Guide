@@ -375,3 +375,15 @@ Rincian prosedur, output, dan batas pengujian ada di `09-GLIBC-2.44-TESTING.md`.
 - Batas hasil: hanya skenario yang tercantum pada Termux/Android dengan loader GLIBC 2.44 terisolasi; bukan bukti seluruh API socket atau kompatibilitas semua kernel/konfigurasi Android.
 
 Rincian prosedur, output, dan batas pengujian ada di `09-GLIBC-2.44-TESTING.md`.
+
+
+### Tambahan hasil GLIBC — 28 Desember 2026 (DNS dan Network Address Resolution API batch 30)
+
+- **PASS 30/30, 0 FAIL, tanpa SKIP**. Output: `BATCH30_TOTAL=30`, `BATCH30_FAILURES=0`, `BATCH30_SKIPPED=0`, `GLIBC_DNS_BATCH30_PASSED`, `TEST_EXIT=0`.
+- Konversi IPv4/IPv6 dengan `inet_pton` dan `inet_ntop` berhasil, termasuk round-trip dan penolakan input tidak valid.
+- `getaddrinfo` dan `freeaddrinfo` berhasil untuk alamat loopback numerik IPv4/IPv6; pemeriksaan family, socket type, port, dan alamat lulus.
+- `getnameinfo` berhasil untuk IPv4/IPv6, host numerik, nomor layanan, dan penanganan buffer terlalu kecil.
+- `gethostname` berhasil dan hasil hostname terverifikasi tidak kosong serta null-terminated.
+- Batas hasil: pengujian menggunakan alamat loopback numerik; tidak membuktikan DNS eksternal atau seluruh layanan resolver.
+
+Rincian prosedur, output, dan batas pengujian ada di `09-GLIBC-2.44-TESTING.md`.
