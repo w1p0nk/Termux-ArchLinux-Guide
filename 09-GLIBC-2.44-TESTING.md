@@ -572,3 +572,28 @@ TEST_EXIT=0
 ```
 
 Hasil: **PASS 39/39, 0 FAIL, tanpa SKIP**. Ini membuktikan skenario Unix domain socket, socketpair, non-blocking, dan message I/O yang tercantum pada lingkungan Termux/Android dengan GLIBC 2.44 melalui loader terisolasi. Tidak membuktikan seluruh API socket, seluruh perilaku kernel, atau kompatibilitas semua konfigurasi Android.
+
+
+## 23. DNS dan Network Address Resolution API — batch 30
+
+Program `glibc_dns_batch30.c` menjalankan 30 pemeriksaan:
+
+1. Konversi alamat IPv4/IPv6 dengan `inet_pton()` dan `inet_ntop()`, round-trip, serta input alamat tidak valid.
+2. `getaddrinfo()` untuk alamat numerik loopback IPv4 dan IPv6, pemeriksaan family, socket type, port, alamat, serta `freeaddrinfo()`.
+3. Penolakan nama host ketika `AI_NUMERICHOST` digunakan.
+4. `getnameinfo()` untuk IPv4/IPv6, nama host numerik, nomor layanan, dan penanganan buffer terlalu kecil.
+5. `gethostname()` dan pemeriksaan hasil hostname.
+
+Pengujian menggunakan alamat loopback numerik dan tidak bergantung pada DNS eksternal.
+
+Output runtime final:
+
+```text
+BATCH30_TOTAL=30
+BATCH30_FAILURES=0
+BATCH30_SKIPPED=0
+GLIBC_DNS_BATCH30_PASSED
+TEST_EXIT=0
+```
+
+Hasil: **PASS 30/30, 0 FAIL, tanpa SKIP**. Ini membuktikan skenario konversi alamat dan resolusi alamat numerik yang tercantum pada lingkungan Termux/Android dengan GLIBC 2.44 melalui loader terisolasi. Tidak membuktikan DNS eksternal, seluruh layanan resolver, atau kompatibilitas semua konfigurasi jaringan.
