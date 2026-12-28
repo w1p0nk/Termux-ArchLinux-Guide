@@ -771,3 +771,25 @@ TEST_EXIT=0
 **PENGUJIAN MASIH BERLANGSUNG.** Bagian-bagian sebelumnya mencatat hasil terpilih yang telah diverifikasi, bukan penutupan menyeluruh. Masih ada kasus diagnostik yang perlu diklasifikasikan, termasuk asynchronous DNS cancellation dan `glibc_execve_parent` dari sapuan runtime. PASS, FAIL, SKIP, TIMEOUT, ABORTED, dan BLOCKED harus tetap dibedakan.
 
 Android tetap menggunakan Bionic; GLIBC 2.44 dijalankan secara terisolasi. Hasil ini bukan klaim kompatibilitas penuh Linux atau seluruh aplikasi.
+
+
+### Tambahan investigasi asynchronous DNS — batch cancel 40 (28 Desember 2026)
+
+Program `glibc_async_dns_cancel_batch40` menjalankan dua kelompok, masing-masing 20 permintaan `getaddrinfo_a(GAI_NOWAIT)` untuk alamat numerik loopback:
+
+- Group A: submit 20 permintaan, lalu langsung memanggil `gai_cancel()` pada masing-masing.
+- Group B: submit 20 permintaan, menunggu 1 ms, lalu memanggil `gai_cancel()` pada masing-masing.
+- Kedua kelompok dijalankan pada Arch GLIBC 2.43 dan GLIBC 2.44 melalui loader terisolasi.
+
+Hasil pada **kedua runtime identik**:
+
+```text
+GROUP_A COMPLETED=20 CANCELED=0 PENDING=0 OTHER=0 RESULT_OK=20 TOTAL=20
+GROUP_B COMPLETED=20 CANCELED=0 PENDING=0 OTHER=0 RESULT_OK=20 TOTAL=20
+ARCH_EXIT=0
+GLIBC244_EXIT=0
+```
+
+Semua 40 pemanggilan `gai_cancel()` mengembalikan `-103` (`EAI_ALLDONE`) dan semua `gai_error()` berakhir dengan 0. Artinya, setiap permintaan sudah selesai ketika cancel diperiksa; tidak ada permintaan yang benar-benar dibatalkan pada batch ini.
+
+**Status: PASS 20/20 per kelompok pada kedua runtime.** Hasil ini menunjukkan batch permintaan numerik loopback selesai normal, tetapi tidak mereproduksi kondisi pending pada uji immediate-cancel satu permintaan. Investigasi kasus sporadis `EAI_INPROGRESS` tetap terbuka; batch ini tidak membuktikan akar masalah atau hang permanen.
