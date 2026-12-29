@@ -17,6 +17,7 @@ Buka **[BUKU_BELAJAR.md](BUKU_BELAJAR.md)**. Dokumen tersebut berisi peta materi
 7. [Git dari dasar sampai merge conflict](08-GIT.md)
 8. [Troubleshooting](05-TROUBLESHOOTING.md)
 9. [Pengujian GLIBC 2.44 di Termux ARM64](09-GLIBC-2.44-TESTING.md)
+10. [GLIBC 2.44 Android Experiment 4 — Build dan Validasi Runtime](10-GLIBC-2.44-ANDROID-EXP4.md)
 
 ## Lingkungan yang sudah terkonfirmasi
 
@@ -29,6 +30,7 @@ Buka **[BUKU_BELAJAR.md](BUKU_BELAJAR.md)**. Dokumen tersebut berisi peta materi
 - Terminal Dracula dan MesloLGS Nerd Font Mono ukuran 11.
 - Neovim 0.13.0-1, Python LSP, Pyflakes, Black, Gitsigns, LazyGit.
 - GLIBC 2.44 berhasil menjalankan kumpulan program uji terisolasi di Termux; cakupan dan batas kesimpulan dijelaskan di dokumen pengujian.
+- GLIBC 2.44 Android Experiment 4 berhasil dibangun di Arch PRoot dan lulus sejumlah pengujian native Termux serta aplikasi Arch melalui loader; konteks dan batas tiap pengujian dipisahkan dalam dokumen Experiment 4.
 
 ## Standar isi dokumentasi
 
