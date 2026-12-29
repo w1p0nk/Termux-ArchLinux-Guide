@@ -532,3 +532,16 @@ Rincian prosedur, sumber kode, output, dan batas kesimpulan ada di `09-GLIBC-2.4
 - Kesimpulan: gejala cancellation terkonfirmasi pada stress test kedua runtime; resolver tetap menerima dan menyelesaikan request kontrol. Belum ada pengukuran pool/memori langsung, belum terbukti hang permanen atau kebocoran heap. Investigasi tetap **TERBUKA**.
 
 Rincian hasil dan batas interpretasi ada di `09-GLIBC-2.44-TESTING.md`.
+
+### Tambahan GLIBC — Android Experiment 4 (30 Desember 2026)
+
+- Experiment 4 GLIBC 2.44 berhasil dikonfigurasi, dibangun, dan di-stage di **Arch Linux ARM64 melalui PRoot**. Artefak yang dipakai: `build/glibc-2.44-android-exp4-arch` dan `staging/glibc-2.44-android-exp4-arch`.
+- Pengujian **Termux native tanpa PRoot** lulus untuk program runtime terpilih: pthread, process, filesystem/I/O, runtime, TCP/UDP, accept4, faccessat, dynamic linker, ELF relocation, C++ runtime/ABI, dan integrasi NSS shim pada skenario yang dicatat.
+- NSS `files` dan `dns` diuji melalui loader Experiment 4 di **Arch PRoot**: explicit backend dan combined NSS lulus; stress test 8 thread menghasilkan 200/200 DNS lookup, 200/200 localhost lookup, 200/200 getnameinfo, dan 0 error.
+- DNS NSS native tanpa PRoot **belum lulus**: proses tidak menemukan `/etc/resolv.conf` dan mencoba resolver fallback `127.0.0.1`. Jangan menyamakan hasil DNS PRoot dengan native.
+- Aplikasi nyata melalui loader di **Arch PRoot**: curl HTTPS (HTTP 200), GitHub `git ls-remote`, ssh-keyscan GitHub, Python DNS/HTTPS (HTTP 200), serta pacman query/database (651 paket) semuanya exit 0.
+- Audit strace aplikasi di bawah PRoot tidak menemukan actual SIGSYS, tetapi PRoot memperingatkan bahwa request ptrace tertentu tidak didukung. Nilai anomali pada baris clone3 tidak boleh dianggap hasil syscall kernel yang valid.
+- Batas yang tetap dicatat: NSS systemd UserDB belum tersedia; initgroups/setgroups diblokir SIGSYS pada konteks native; XZ Landlock diblokir SIGSYS; hard-link mendapat EACCES pada F2FS; POSIX shm/named semaphore tidak tersedia pada mount point uji; GUI GTK/Qt/XFCE belum diuji.
+- **Kesimpulan:** Experiment 4 adalah baseline kandidat kuat untuk skenario yang sudah diuji, bukan bukti kompatibilitas penuh Arch, systemd PID 1, GUI, atau runtime Android mandiri tanpa Termux/PRoot.
+
+Dokumentasi rinci, prosedur, artefak, hasil, dan batas tiap lingkungan: [10-GLIBC-2.44-ANDROID-EXP4.md](10-GLIBC-2.44-ANDROID-EXP4.md).
