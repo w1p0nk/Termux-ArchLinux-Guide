@@ -18,6 +18,7 @@ Buka **[BUKU_BELAJAR.md](BUKU_BELAJAR.md)**. Dokumen tersebut berisi peta materi
 8. [Troubleshooting](05-TROUBLESHOOTING.md)
 9. [Pengujian GLIBC 2.44 di Termux ARM64](09-GLIBC-2.44-TESTING.md)
 10. [GLIBC 2.44 Android Experiment 4 — Build dan Validasi Runtime](10-GLIBC-2.44-ANDROID-EXP4.md)
+11. [Mikrofon Android ke Audacity di Arch PRoot](11-AUDIO-ANDROID-MICROPHONE-ARCH-AUDACITY.md)
 
 ## Lingkungan yang sudah terkonfirmasi
 
@@ -32,6 +33,7 @@ Buka **[BUKU_BELAJAR.md](BUKU_BELAJAR.md)**. Dokumen tersebut berisi peta materi
 - GLIBC 2.44 berhasil menjalankan kumpulan program uji terisolasi di Termux; cakupan dan batas kesimpulan dijelaskan di dokumen pengujian.
 - GLIBC 2.44 Android Experiment 4 berhasil dibangun di Arch PRoot dan lulus sejumlah pengujian native Termux serta aplikasi Arch melalui loader; konteks dan batas tiap pengujian dipisahkan dalam dokumen Experiment 4.
 - Pengujian GUI terbatas melalui loader Experiment 4 di Arch PRoot juga lulus untuk GTK3/Mousepad, Qt5, Qt6, Fontconfig, Pango rendering, dan XFCE; soak test desktop 30 menit menghasilkan 60/60 sampel PASS. Rincian dan caveat ada di dokumen Experiment 4.
+- Mikrofon Android berhasil direkam dari terminal Arch melalui Termux:API, dikonversi dengan FFmpeg, lalu dibuka dan diputar terdengar di Audacity. Alur otomatis `record-audio 10` juga berhasil; belum membuktikan input mikrofon live langsung ke Audacity.
 
 ## Standar isi dokumentasi
 
