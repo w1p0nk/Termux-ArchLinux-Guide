@@ -545,3 +545,16 @@ Rincian hasil dan batas interpretasi ada di `09-GLIBC-2.44-TESTING.md`.
 - **Kesimpulan:** Experiment 4 adalah baseline kandidat kuat untuk skenario yang sudah diuji, bukan bukti kompatibilitas penuh Arch, systemd PID 1, GUI, atau runtime Android mandiri tanpa Termux/PRoot.
 
 Dokumentasi rinci, prosedur, artefak, hasil, dan batas tiap lingkungan: [10-GLIBC-2.44-ANDROID-EXP4.md](10-GLIBC-2.44-ANDROID-EXP4.md).
+
+### Tambahan hasil GUI — GLIBC Android Experiment 4 (30 Desember 2026)
+
+- GUI diuji dari Arch Linux ARM64 melalui PRoot dengan loader Experiment 4, terhubung ke Termux:X11 display `:1.0`.
+- GTK3/Mousepad tampil dan menerima input; aplikasi uji Qt5 dan Qt6 berhasil dibangun dan kedua jendelanya tampil.
+- Fontconfig berhasil; Pango menampilkan teks dan menghasilkan PNG valid dengan `pango-view --no-display`. Satu percobaan penutupan jendela Pango mencatat koneksi X11 terputus, sehingga catatan shutdown dipertahankan sebagai caveat.
+- XFCE Terminal tampil; `echo`, `ls /usr`, dan pembukaan/penutupan tab dengan Ctrl+Shift+T berhasil.
+- Audit X11, Fontconfig, GTK3, plugin Qt5/Qt6, serta proses XFCE menghasilkan **9/9 PASS**.
+- Soak test 30 menit: **60/60 sampel PASS**, 0 FAIL; X11 dan proses XFCE diperiksa setiap 30 detik. RAM tersedia minimum yang tercatat 1.578.096 KiB.
+- Audit integritas: source/build/staging tersedia, loader AArch64 GLIBC 2.44 valid, dan libc/libpthread/libm ditemukan di `lib64` (koreksi lokasi audit 3/3 PASS).
+- Batas: hasil GUI ini berlaku untuk aplikasi dan skenario yang disebutkan di atas, bukan seluruh aplikasi Linux atau runtime mandiri tanpa Termux/PRoot. Source, build, dan staging Experiment 4 tidak diubah.
+
+Rincian hasil dan batas pengujian: [10-GLIBC-2.44-ANDROID-EXP4.md](10-GLIBC-2.44-ANDROID-EXP4.md).
