@@ -224,6 +224,36 @@ Kelima aplikasi di atas diulang di bawah strace melalui PRoot:
 
 Dengan demikian, audit ini membuktikan aplikasi tetap selesai pada skenario yang dijalankan dan tidak memperlihatkan actual SIGSYS, tetapi bukan trace syscall kernel yang lengkap/sempurna. Untuk audit syscall native, ulangi dari Termux tanpa PRoot dengan alat tracing yang memang bekerja pada konteks tersebut.
 
+### 6.2 GUI desktop melalui loader Experiment 4
+
+Pengujian GUI dilakukan dari sesi **Arch Linux ARM64 melalui PRoot**, dengan aplikasi Linux dijalankan memakai loader GLIBC Experiment 4 dan terhubung ke Termux:X11 pada display `:1.0`. Hasil ini tidak membuktikan runtime Arch mandiri tanpa Termux/PRoot.
+
+| Komponen / aplikasi | Pemeriksaan | Hasil |
+|---|---|---|
+| X11 | Koneksi display `:1.0` | PASS |
+| GTK3 / Mousepad | Jendela Mousepad tampil dan menerima input teks | PASS |
+| Qt5 | Aplikasi uji Qt5 berhasil dibangun dan jendelanya tampil | PASS |
+| Qt6 | Aplikasi uji Qt6 berhasil dibangun dan jendelanya tampil | PASS |
+| Fontconfig | `fc-match sans` berhasil; font tersedia | PASS |
+| Pango | Rendering teks terlihat pada jendela dan `pango-view --no-display` menghasilkan PNG valid | PASS untuk rendering |
+| XFCE Session | Proses `xfce4-session` tetap aktif | PASS |
+| XFCE Window Manager | Proses `xfwm4` tetap aktif | PASS |
+| XFCE Panel | Proses `xfce4-panel` tetap aktif | PASS |
+| XFCE Terminal | Jendela tampil, perintah `echo` dan `ls /usr` berjalan, tab baru dapat dibuka dengan Ctrl+Shift+T dan ditutup | PASS |
+
+Audit komponen akhir menghasilkan **9/9 PASS, 0 FAIL**: X11, Fontconfig, GTK3 library, plugin XCB Qt5/Qt6, serta empat proses XFCE (session, window manager, panel, terminal).
+
+Soak test desktop selama 30 menit memeriksa X11 dan empat proses XFCE setiap 30 detik:
+- Sampel: **60/60 PASS**, 0 FAIL.
+- Sampel gagal: tidak ada.
+- RAM tersedia minimum yang tercatat: **1.578.096 KiB** (sekitar 1,50 GiB).
+
+Catatan interpretasi:
+- Soak test ini memantau keberlangsungan koneksi X11 dan proses desktop; bukan stress test semua aplikasi Linux atau jaminan stabilitas jangka panjang.
+- Pada satu uji Pango interaktif, log mencatat koneksi X11 terputus ketika jendela ditutup. Rendering visual tetap terlihat dan uji `--no-display` berikutnya menghasilkan PNG valid. Karena itu, rendering Pango dinyatakan berhasil, tetapi perilaku penutupan jendela pada percobaan pertama tidak dinyatakan sepenuhnya bersih.
+- Audit integritas read-only mengonfirmasi source, build, dan staging tersedia; loader dapat dijalankan, ELF loader berarsitektur AArch64, dan versinya 2.44. Library `libc.so.6`, `libpthread.so.0`, dan `libm.so.6` ditemukan di `staging/.../lib64/`. Tiga FAIL awal hanya disebabkan audit memeriksa `lib/` alih-alih `lib64/`; pemeriksaan koreksi menghasilkan **3/3 PASS**.
+- Tidak ada perubahan source, build, atau staging selama pengujian GUI dan audit ini.
+
 ## 7. Status ringkas
 
 | Area | Status |
@@ -243,13 +273,13 @@ Dengan demikian, audit ini membuktikan aplikasi tetap selesai pada skenario yang
 | Audit syscall strace di bawah PRoot | TERBATAS oleh kemampuan ptrace PRoot |
 | Aplikasi Arch standalone tanpa Termux/PRoot | BELUM DIBUKTIKAN |
 | Systemd sebagai PID 1 / layanan systemd | BELUM DIBUKTIKAN |
-| Desktop GUI GTK/Qt/XFCE melalui Experiment 4 | BELUM DIUJI |
+| Desktop GUI GTK3/Qt5/Qt6/XFCE melalui loader Experiment 4 di Arch PRoot | PASS pada aplikasi dan pemeriksaan yang tercantum di §6.2 |
 
 ## 8. Kesimpulan dan aturan kelanjutan
 
 Experiment 4 merupakan **baseline kandidat yang kuat untuk pengujian runtime GLIBC 2.44** pada skenario ARM64 yang sudah dicatat. Build/staging berhasil, banyak API runtime terpilih lulus pada Termux native, NSS files/DNS lulus di Arch PRoot, dan beberapa aplikasi Arch nyata berhasil dijalankan melalui loader Experiment 4 di Arch PRoot.
 
-Namun, hasil tersebut tidak membuktikan kompatibilitas penuh Arch Linux, seluruh syscall Linux, systemd sebagai PID 1, seluruh NSS, desktop GUI, atau runtime Android mandiri tanpa Termux/PRoot.
+Namun, hasil tersebut tidak membuktikan kompatibilitas penuh Arch Linux, seluruh syscall Linux, systemd sebagai PID 1, seluruh NSS, atau runtime Android mandiri tanpa Termux/PRoot. GUI GTK3/Qt5/Qt6/XFCE telah diuji pada cakupan terbatas yang dijelaskan di §6.2; hasil itu bukan bukti seluruh aplikasi GUI kompatibel.
 
 Aturan untuk eksperimen selanjutnya:
 
@@ -259,7 +289,7 @@ Aturan untuk eksperimen selanjutnya:
 4. Jangan melemahkan seccomp, mengubah file sistem Android, atau mencoba bypass syscall yang diblokir.
 5. Jangan mengubah hasil BLOCKED, SKIP, EACCES, atau belum diuji menjadi PASS.
 6. Sebelum patch baru, periksa source dan trace yang relevan; jangan menganggap setiap EACCES atau kegagalan aplikasi sebagai bug GLIBC.
-7. Pengujian GUI/GTK/Qt/X11 adalah tahap berikutnya yang belum dilakukan.
+7. GUI GTK3/Qt5/Qt6/XFCE sudah diuji pada cakupan §6.2; pengujian aplikasi lain dan stabilitas jangka panjang tetap merupakan pekerjaan terpisah.
 
 ---
 
