@@ -31,6 +31,7 @@ Buka **[BUKU_BELAJAR.md](BUKU_BELAJAR.md)**. Dokumen tersebut berisi peta materi
 - Neovim 0.13.0-1, Python LSP, Pyflakes, Black, Gitsigns, LazyGit.
 - GLIBC 2.44 berhasil menjalankan kumpulan program uji terisolasi di Termux; cakupan dan batas kesimpulan dijelaskan di dokumen pengujian.
 - GLIBC 2.44 Android Experiment 4 berhasil dibangun di Arch PRoot dan lulus sejumlah pengujian native Termux serta aplikasi Arch melalui loader; konteks dan batas tiap pengujian dipisahkan dalam dokumen Experiment 4.
+- Pengujian GUI terbatas melalui loader Experiment 4 di Arch PRoot juga lulus untuk GTK3/Mousepad, Qt5, Qt6, Fontconfig, Pango rendering, dan XFCE; soak test desktop 30 menit menghasilkan 60/60 sampel PASS. Rincian dan caveat ada di dokumen Experiment 4.
 
 ## Standar isi dokumentasi
 
